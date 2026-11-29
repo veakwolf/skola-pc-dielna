@@ -79,14 +79,8 @@ const S=[
 {t:"8. Dokončenie systému",s:"Ako v servise pred odovzdaním zákazníkovi",h:`<ol>
 <li>Pravým na Štart → <b>Správa diskov</b> → z neprideleného miesta vytvor disk <b>D: DATA</b></li>
 <li>Nastavenia → <b>Windows Update</b> → vyhľadať aktualizácie</li>
-<li>Vyhľadaj <b>Vytvoriť bod obnovenia</b> → zapni ochranu na C: → <b>Vytvoriť</b> („Po inštalácii“)</li></ol>`},
-{t:"Zhrnutie",s:"Čo si dnes urobil",h:`<ol>
-<li><b>Operačný systém</b> – riadi počítač a spúšťa programy (Windows 11)</li>
-<li><b>Grafické rozhranie</b> – okná, ikony, myš namiesto príkazov</li>
-<li><b>Ovládač</b> – program, ktorý naučí systém pracovať so zariadením</li>
-<li>Postup v servise: <b>BIOS/boot → disk → inštalácia → ovládače → aktualizácie → záloha</b></li></ol>
-<div class="tip">Prečo je po inštalácii Windows dôležité nainštalovať ovládače?</div>`}];
-let i=+(localStorage.w11||0)||0,done=new Set(JSON.parse(localStorage.w11d||"[]"));
+<li>Vyhľadaj <b>Vytvoriť bod obnovenia</b> → zapni ochranu na C: → <b>Vytvoriť</b> („Po inštalácii“)</li></ol>`}];
+let i=Math.min(+(localStorage.w11||0)||0,S.length-1),done=new Set(JSON.parse(localStorage.w11d||"[]"));
 const $=x=>document.getElementById(x);
 function r(){const s=S[i];$("m").innerHTML=`<h2>${s.t}</h2>${s.s?`<div class="sub">${s.s}</div>`:""}${s.h}`;
 $("n").textContent=`Krok ${i+1} / ${S.length}`;$("p").disabled=!i;$("x").disabled=i==S.length-1;
