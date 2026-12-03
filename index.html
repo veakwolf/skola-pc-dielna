@@ -1366,42 +1366,42 @@ const NETP=[...KAB_D,...NET_D];
 /* 3.C – návrh siete (konfigurátor) */
 const NC_CAT={
  router:{n:"Router",items:[
-  {id:"r1",n:"TP-Link ER605 · 5× 1 Gb/s port, VPN",p:70},
-  {id:"r2",n:"MikroTik hEX S · 5× 1 Gb/s + 1× SFP",p:75},
-  {id:"r3",n:"Wi-Fi router AX1500 · 4× 1 Gb/s",p:55}]},
+  {id:"r1",n:"TP-Link ER605 · 5× 1 Gb/s, VPN",p:76},
+  {id:"r2",n:"MikroTik hEX S · 5× 1 Gb/s + 1× SFP",p:66},
+  {id:"r3",n:"TP-Link Archer AX17 · Wi-Fi 6, 3× 1 Gb/s LAN",p:47}]},
  sw:{n:"Switch",items:[
-  {id:"s1",n:"Switch 8× 100 Mb/s",p:15,ports:8,gb:0,poe:0,sfp:0},
-  {id:"s2",n:"Switch 8× 1 Gb/s",p:25,ports:8,gb:1,poe:0,sfp:0},
-  {id:"s3",n:"Switch 8× 1 Gb/s PoE, rozpočet 65 W",p:70,ports:8,gb:1,poe:65,sfp:0},
-  {id:"s4",n:"Switch 16× 1 Gb/s",p:60,ports:16,gb:1,poe:0,sfp:0},
-  {id:"s8",n:"Switch 16× 1 Gb/s PoE, rozpočet 120 W",p:170,ports:16,gb:1,poe:120,sfp:0},
-  {id:"s5",n:"Switch 24× 1 Gb/s + 2× SFP",p:120,ports:24,gb:1,poe:0,sfp:2},
-  {id:"s6",n:"Switch 24× 1 Gb/s PoE+, rozpočet 250 W + 2× SFP",p:290,ports:24,gb:1,poe:250,sfp:2},
-  {id:"s7",n:"Switch 48× 1 Gb/s + 4× SFP",p:330,ports:48,gb:1,poe:0,sfp:4}]},
+  {id:"s1",n:"TP-Link TL-SF1008D · 8× 100 Mb/s",p:13,ports:8,gb:0,poe:0,sfp:0},
+  {id:"s2",n:"TP-Link TL-SG108 · 8× 1 Gb/s",p:30,ports:8,gb:1,poe:0,sfp:0},
+  {id:"s3",n:"TP-Link TL-SG1008P · 8× 1 Gb/s, PoE 64 W",p:55,ports:8,gb:1,poe:64,sfp:0},
+  {id:"s4",n:"TP-Link TL-SG1016 · 16× 1 Gb/s",p:69,ports:16,gb:1,poe:0,sfp:0},
+  {id:"s8",n:"TP-Link TL-SG116P · 16× 1 Gb/s, PoE 120 W",p:122,ports:16,gb:1,poe:120,sfp:0},
+  {id:"s5",n:"TP-Link SG3428 · 24× 1 Gb/s + 4× SFP",p:232,ports:24,gb:1,poe:0,sfp:4},
+  {id:"s6",n:"TP-Link SG2428P · 24× 1 Gb/s, PoE 250 W + 4× SFP",p:317,ports:24,gb:1,poe:250,sfp:4},
+  {id:"s7",n:"TP-Link SG3452 · 48× 1 Gb/s + 4× SFP",p:476,ports:48,gb:1,poe:0,sfp:4}]},
  ap:{n:"Prístupový bod (cena za kus)",items:[
   {id:"a0",n:"Bez prístupového bodu",p:0},
-  {id:"a1",n:"AP Wi-Fi 6 na strop · napájanie PoE, 13 W",p:90,poe:13},
-  {id:"a2",n:"AP Wi-Fi 5 na stôl · napájací adaptér 230 V",p:45,poe:0}]},
+  {id:"a1",n:"TP-Link EAP610 · Wi-Fi 6 na strop, napájanie PoE",p:97,poe:13},
+  {id:"a2",n:"TP-Link TL-WA801N · Wi-Fi 4, napájací adaptér 230 V",p:22,poe:0}]},
  cab:{n:"Kábel (krabica 305 m)",items:[
-  {id:"k3",n:"Cat3 telefónny",p:20,cat:3,sh:0},
-  {id:"k5",n:"Cat5e U/UTP",p:45,cat:5,sh:0},
-  {id:"k6",n:"Cat6 U/UTP",p:65,cat:6,sh:0},
-  {id:"k7",n:"Cat6a F/UTP tienený",p:140,cat:7,sh:1}]},
- opt:{n:"Optika",items:[
+  {id:"k3",n:"Telefónny kábel Cat3",p:25,cat:3,sh:0},
+  {id:"k5",n:"Datacom Cat5e U/UTP",p:113,cat:5,sh:0},
+  {id:"k6",n:"Datacom Cat6 U/UTP",p:126,cat:6,sh:0},
+  {id:"k7",n:"Vention Cat6a S/FTP tienený",p:200,cat:7,sh:1}]},
+ opt:{n:"Optické moduly (pár, kábel položí zákazník)",items:[
   {id:"o0",n:"Bez optiky",p:0},
-  {id:"o1",n:"2× SFP multimode + kábel OM3 · do 300 m",p:60,mm:300},
-  {id:"o2",n:"2× SFP singlemode + kábel OS2 · do 10 km",p:95,mm:10000}]},
+  {id:"o1",n:"2× TP-Link SM311LM · multimode, do 550 m",p:38,mm:550},
+  {id:"o2",n:"2× TP-Link SM311LS · singlemode, do 10 km",p:40,mm:10000}]},
  rack:{n:"Rack a patch panel",items:[
   {id:"q0",n:"Bez racku",p:0,pp:0},
-  {id:"q1",n:"Rack 9U + patch panel 24 portov",p:110,pp:24},
-  {id:"q2",n:"Rack 15U + 2× patch panel 24 portov",p:170,pp:48}]}};
+  {id:"q1",n:"Rack 19\" 9U + patch panel Cat6 24 portov",p:184,pp:24},
+  {id:"q2",n:"Rack 19\" 12U + 2× patch panel Cat6 24 portov",p:270,pp:48}]}};
 const NC_O=[
- {id:"n1",short:"Malá kancelária",t:"Kancelária účtovníčok: 6 počítačov a 1 sieťová tlačiareň, všetko gigabitovo. Na strop chcú Wi-Fi, ale na strope nie je elektrická zásuvka. Rack nechcú.",dev:7,ap:1,apPoe:1,cab:[5,6,7],dist:0,pp:0,budget:400},
- {id:"n2",short:"Počítačová učebňa",t:"Nová učebňa: 20 žiackych počítačov, učiteľský počítač, sieťová tlačiareň a projektor so sieťovým portom. Kabeláž podľa projektu minimálne Cat6, všetky zásuvky ukončené v racku na patch paneli. Wi-Fi nechcú.",dev:23,ap:0,cab:[6,7],dist:0,pp:23,budget:400},
- {id:"n3",short:"Sklad s kamerami",t:"Sklad: 8 IP kamier (každá 7 W, napájanie cez sieťový kábel) a 2 počítače pri výdaji. Kamery sú na stenách, kde nie sú zásuvky. Rack nechcú.",dev:10,poeDev:56,ap:0,cab:[5,6,7],dist:0,pp:0,budget:330},
- {id:"n4",short:"Dielne 250 m od školy",t:"Do hlavnej budovy treba sieť pre 12 počítačov. Dielne sú 250 m od hlavnej budovy a majú vlastný switch so slotom SFP, treba ich prepojiť so switchom v hlavnej budove. Rack nechcú.",dev:12,ap:0,cab:[5,6,7],dist:250,pp:0,budget:330},
- {id:"n5",short:"Dielňa so zváračkami",t:"Kancelária priamo v zváracej dielni: 5 počítačov a sieťové úložisko NAS. Káble vedú popri zváračkách a veľkých motoroch, ktoré silno rušia. Wi-Fi ani rack nechcú.",dev:6,ap:0,cab:[7],dist:0,pp:0,budget:290},
- {id:"n6",short:"Pobočka 2 km",t:"Firma: 30 počítačov a 4 tlačiarne v hlavnej budove, všetky zásuvky ukončené v racku. Sklad 2 km ďaleko má vlastný switch so slotom SFP, treba ho pripojiť k hlavnej budove.",dev:34,ap:0,cab:[5,6,7],dist:2000,pp:34,budget:800}];
+ {id:"n1",short:"Malá kancelária",t:"Kancelária účtovníčok: 6 počítačov a 1 sieťová tlačiareň, všetko gigabitovo. Na strop chcú Wi-Fi, ale na strope nie je elektrická zásuvka. Rack nechcú.",dev:7,ap:1,apPoe:1,cab:[5,6,7],dist:0,pp:0,budget:420},
+ {id:"n2",short:"Počítačová učebňa",t:"Nová učebňa: 20 žiackych počítačov, učiteľský počítač, sieťová tlačiareň a projektor so sieťovým portom. Kabeláž podľa projektu minimálne Cat6, všetky zásuvky ukončené v racku na patch paneli. Wi-Fi nechcú.",dev:23,ap:0,cab:[6,7],dist:0,pp:23,budget:640},
+ {id:"n3",short:"Sklad s kamerami",t:"Sklad: 8 IP kamier (každá 7 W, napájanie cez sieťový kábel) a 2 počítače pri výdaji. Kamery sú na stenách, kde nie sú zásuvky. Rack nechcú.",dev:10,poeDev:56,ap:0,cab:[5,6,7],dist:0,pp:0,budget:320},
+ {id:"n4",short:"Dielne 250 m od školy",t:"Do hlavnej budovy treba sieť pre 12 počítačov. Dielne sú 250 m od hlavnej budovy a majú vlastný switch so slotom SFP. Optický kábel medzi budovami položí zákazník podľa modulov, ktoré vyberieš. Rack nechcú.",dev:12,ap:0,cab:[5,6,7],dist:250,pp:0,budget:470},
+ {id:"n5",short:"Dielňa so zváračkami",t:"Kancelária priamo v zváracej dielni: 5 počítačov a sieťové úložisko NAS. Káble vedú popri zváračkách a veľkých motoroch, ktoré silno rušia. Wi-Fi ani rack nechcú.",dev:6,ap:0,cab:[7],dist:0,pp:0,budget:310},
+ {id:"n6",short:"Pobočka 2 km",t:"Firma: 30 počítačov a 4 tlačiarne v hlavnej budove, všetky zásuvky ukončené v racku. Sklad 2 km ďaleko má vlastný switch so slotom SFP, treba ho pripojiť k hlavnej budove.",dev:34,ap:0,cab:[5,6,7],dist:2000,pp:34,budget:1000}];
 const ncItem=(c,id)=>NC_CAT[c].items.find(x=>x.id===id);
 function ncInit(){return{o:shuffle(NC_O.map(o=>o.id)).slice(0,3),cur:0,sel:{},ok:{},tries:{},last:{}}}
 function ncPrice(o,s){let p=0;for(const c in NC_CAT){const it=s[c]&&ncItem(c,s[c]);if(it)p+=it.p*(c==="ap"?Math.max(o.ap,1):1)}return p}
