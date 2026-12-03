@@ -44,7 +44,8 @@ button{cursor:pointer}
 .nav{display:flex;gap:2px;flex-wrap:wrap}
 .nav button{background:none;border:0;color:var(--bar-muted);padding:8px 12px;border-radius:4px;font-weight:600;font-size:14px;display:flex;gap:7px;align-items:center}
 .nav button:hover{color:var(--bar-fg)}
-.nav button[aria-current="page"]{color:var(--bar-fg);background:#262a31}
+.nav button[aria-current="page"]{color:#fff;background:var(--accent)}
+.nav button[aria-current="page"] .cnt{color:#fff;opacity:.9}
 .nav .cnt{font-family:var(--mono);font-size:11px;color:var(--bar-muted);font-weight:500}
 .who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--bar-muted)}
 .who input{background:#22262c;border:1px solid #333941;border-radius:4px;padding:6px 9px;color:var(--bar-fg);width:200px;font-size:14px}
