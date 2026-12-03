@@ -354,12 +354,8 @@ tr:last-child td{border-bottom:0}
   <div id="rj" hidden style="display:grid;gap:18px">
     <div class="box svrule">
       <h2>Zadanie</h2>
-      <p>Zákazník potrebuje <b id="rjTyp"></b> sieťový kábel. Kábel má 4 páry, teda 8 žíl, a na oboch koncoch konektor RJ45. Pre každý koniec urč, ktorá žila patrí na ktorý pin, a skontroluj zapojenie.</p>
-      <p><b>Ako čítať piny:</b> konektor drž zámkom (západkou) dole a kontaktmi k sebe, kábel ide od teba. Pin 1 je vľavo, pin 8 vpravo.</p>
-      <p><b>Norma T568B</b> (najpoužívanejšia): 1 biela-oranžová, 2 oranžová, 3 biela-zelená, 4 modrá, 5 biela-modrá, 6 zelená, 7 biela-hnedá, 8 hnedá.</p>
-      <p><b>Norma T568A</b> je rovnaká, len oranžový a zelený pár si vymenia miesta. Modrý a hnedý pár ostávajú.</p>
-      <p><b>Priamy kábel</b> (počítač – switch) má na oboch koncoch rovnakú normu, zvyčajne T568B. <b>Krížený kábel</b> (počítač – počítač) má na jednom konci T568A a na druhom T568B.</p>
-    </div>
+      <p>Zákazník potrebuje <b id="rjTyp"></b> sieťový kábel. Pre každý koniec urč, ktorá žila patrí na ktorý pin, a skontroluj zapojenie.</p>
+</div>
     <div class="box tw"><table id="rjTable"></table></div>
     <div class="box sendbox">
       <div class="act"><button class="lnk pri" id="rjCheck">Skontrolovať zapojenie</button></div>
@@ -466,6 +462,7 @@ tr:last-child td{border-bottom:0}
 <section class="page" id="p4" hidden>
   <div class="ph"><h1>Servisné zákazky</h1><p class="hint">Vyber zákazku vľavo, prečítaj si popis od zákazníka a urči najpravdepodobnejšiu príčinu. Odpovedať môžeš iba raz.</p></div>
   <div class="box desk" id="diagDesk"></div>
+  <div id="netcfg" hidden></div>
 </section>
 
 <!-- VRÁTNIK -->
@@ -1366,6 +1363,77 @@ const NET_D=[
  {s:"Návrh: učitelia a žiaci",t:"Učitelia a žiaci majú byť na jednom switchi, ale v oddelených sieťach. Čo nastavíš?",o:["Dve VLAN","Dva rôzne DNS servery","Dlhšie káble pre učiteľov","Statické IP pre žiakov"],a:0,e:"VLAN logicky oddelí siete na jednom fyzickom switchi."},
 ];
 const NETP=[...KAB_D,...NET_D];
+/* 3.C – návrh siete (konfigurátor) */
+const NC_CAT={
+ router:{n:"Router",items:[
+  {id:"r1",n:"TP-Link ER605 · 5× 1 Gb/s port, VPN",p:70},
+  {id:"r2",n:"MikroTik hEX S · 5× 1 Gb/s + 1× SFP",p:75},
+  {id:"r3",n:"Wi-Fi router AX1500 · 4× 1 Gb/s",p:55}]},
+ sw:{n:"Switch",items:[
+  {id:"s1",n:"Switch 8× 100 Mb/s",p:15,ports:8,gb:0,poe:0,sfp:0},
+  {id:"s2",n:"Switch 8× 1 Gb/s",p:25,ports:8,gb:1,poe:0,sfp:0},
+  {id:"s3",n:"Switch 8× 1 Gb/s PoE, rozpočet 65 W",p:70,ports:8,gb:1,poe:65,sfp:0},
+  {id:"s4",n:"Switch 16× 1 Gb/s",p:60,ports:16,gb:1,poe:0,sfp:0},
+  {id:"s8",n:"Switch 16× 1 Gb/s PoE, rozpočet 120 W",p:170,ports:16,gb:1,poe:120,sfp:0},
+  {id:"s5",n:"Switch 24× 1 Gb/s + 2× SFP",p:120,ports:24,gb:1,poe:0,sfp:2},
+  {id:"s6",n:"Switch 24× 1 Gb/s PoE+, rozpočet 250 W + 2× SFP",p:290,ports:24,gb:1,poe:250,sfp:2},
+  {id:"s7",n:"Switch 48× 1 Gb/s + 4× SFP",p:330,ports:48,gb:1,poe:0,sfp:4}]},
+ ap:{n:"Prístupový bod (cena za kus)",items:[
+  {id:"a0",n:"Bez prístupového bodu",p:0},
+  {id:"a1",n:"AP Wi-Fi 6 na strop · napájanie PoE, 13 W",p:90,poe:13},
+  {id:"a2",n:"AP Wi-Fi 5 na stôl · napájací adaptér 230 V",p:45,poe:0}]},
+ cab:{n:"Kábel (krabica 305 m)",items:[
+  {id:"k3",n:"Cat3 telefónny",p:20,cat:3,sh:0},
+  {id:"k5",n:"Cat5e U/UTP",p:45,cat:5,sh:0},
+  {id:"k6",n:"Cat6 U/UTP",p:65,cat:6,sh:0},
+  {id:"k7",n:"Cat6a F/UTP tienený",p:140,cat:7,sh:1}]},
+ opt:{n:"Optika",items:[
+  {id:"o0",n:"Bez optiky",p:0},
+  {id:"o1",n:"2× SFP multimode + kábel OM3 · do 300 m",p:60,mm:300},
+  {id:"o2",n:"2× SFP singlemode + kábel OS2 · do 10 km",p:95,mm:10000}]},
+ rack:{n:"Rack a patch panel",items:[
+  {id:"q0",n:"Bez racku",p:0,pp:0},
+  {id:"q1",n:"Rack 9U + patch panel 24 portov",p:110,pp:24},
+  {id:"q2",n:"Rack 15U + 2× patch panel 24 portov",p:170,pp:48}]}};
+const NC_O=[
+ {id:"n1",short:"Malá kancelária",t:"Kancelária účtovníčok: 6 počítačov a 1 sieťová tlačiareň, všetko gigabitovo. Na strop chcú Wi-Fi, ale na strope nie je elektrická zásuvka. Rack nechcú.",dev:7,ap:1,apPoe:1,cab:[5,6,7],dist:0,pp:0,budget:400},
+ {id:"n2",short:"Počítačová učebňa",t:"Nová učebňa: 20 žiackych počítačov, učiteľský počítač, sieťová tlačiareň a projektor so sieťovým portom. Kabeláž podľa projektu minimálne Cat6, všetky zásuvky ukončené v racku na patch paneli. Wi-Fi nechcú.",dev:23,ap:0,cab:[6,7],dist:0,pp:23,budget:400},
+ {id:"n3",short:"Sklad s kamerami",t:"Sklad: 8 IP kamier (každá 7 W, napájanie cez sieťový kábel) a 2 počítače pri výdaji. Kamery sú na stenách, kde nie sú zásuvky. Rack nechcú.",dev:10,poeDev:56,ap:0,cab:[5,6,7],dist:0,pp:0,budget:330},
+ {id:"n4",short:"Dielne 250 m od školy",t:"Do hlavnej budovy treba sieť pre 12 počítačov. Dielne sú 250 m od hlavnej budovy a majú vlastný switch so slotom SFP, treba ich prepojiť so switchom v hlavnej budove. Rack nechcú.",dev:12,ap:0,cab:[5,6,7],dist:250,pp:0,budget:330},
+ {id:"n5",short:"Dielňa so zváračkami",t:"Kancelária priamo v zváracej dielni: 5 počítačov a sieťové úložisko NAS. Káble vedú popri zváračkách a veľkých motoroch, ktoré silno rušia. Wi-Fi ani rack nechcú.",dev:6,ap:0,cab:[7],dist:0,pp:0,budget:290},
+ {id:"n6",short:"Pobočka 2 km",t:"Firma: 30 počítačov a 4 tlačiarne v hlavnej budove, všetky zásuvky ukončené v racku. Sklad 2 km ďaleko má vlastný switch so slotom SFP, treba ho pripojiť k hlavnej budove.",dev:34,ap:0,cab:[5,6,7],dist:2000,pp:34,budget:800}];
+const ncItem=(c,id)=>NC_CAT[c].items.find(x=>x.id===id);
+function ncInit(){return{o:shuffle(NC_O.map(o=>o.id)).slice(0,3),cur:0,sel:{},ok:{},tries:{},last:{}}}
+function ncPrice(o,s){let p=0;for(const c in NC_CAT){const it=s[c]&&ncItem(c,s[c]);if(it)p+=it.p*(c==="ap"?Math.max(o.ap,1):1)}return p}
+function ncCheck(o,s){const e=[],g=c=>s[c]&&ncItem(c,s[c]);
+ for(const c in NC_CAT)if(!g(c))e.push("Nie je vybrané: "+NC_CAT[c].n.replace(/ \(.*\)/,"")+".");if(e.length)return e;
+ const sw=g("sw"),ap=g("ap"),cb=g("cab"),op=g("opt"),rk=g("rack");
+ const need=o.dev+(o.ap||0)+1;
+ if(sw.ports<need)e.push("Switch nemá dosť portov pre všetky zariadenia aj prepojenie s routerom.");
+ if(!sw.gb)e.push("Switch nespĺňa požadovanú rýchlosť siete.");
+ const poeW=(o.poeDev||0)+(ap.poe&&o.ap?ap.poe*o.ap:0);
+ if(o.ap&&ap.id==="a0")e.push("Zákazník chce Wi-Fi.");
+ if(!o.ap&&ap.id!=="a0")e.push("Zákazník Wi-Fi nechce, prístupový bod je navyše.");
+ if(o.ap&&o.apPoe&&ap.id==="a2")e.push("Tento prístupový bod sa na mieste nedá napájať.");
+ if(poeW&&sw.poe<poeW)e.push(sw.poe?"Switch nemá dosť výkonu PoE pre všetky zariadenia.":"Niektoré zariadenia nebudú mať napájanie.");
+ if(!o.cab.includes(cb.cat))e.push(cb.cat===3?"Kábel nie je určený pre počítačovú sieť.":"Kábel nespĺňa požiadavky zákazky.");
+ if(o.dist){if(op.id==="o0")e.push("Vzdialená budova nie je prepojená.");else{if(op.mm<o.dist)e.push("Zvolená optika nedosiahne na takú vzdialenosť.");if(!sw.sfp)e.push("Do switcha sa nedá zapojiť optický modul.")}}
+ else if(op.id!=="o0")e.push("Optika je v tejto zákazke zbytočná.");
+ if(o.pp){if(rk.pp<o.pp)e.push(rk.pp?"Patch panel nemá dosť portov pre všetky zásuvky.":"Zásuvky nemajú kde byť ukončené.")}
+ else if(rk.id!=="q0")e.push("Zákazník rack nechce.");
+ const pr=ncPrice(o,s);if(pr>o.budget)e.push("Prekročený rozpočet: "+pr+" € z "+o.budget+" €.");
+ return e}
+function renderNC(){const N=SV.nc,root=$("#netcfg");if(!N||!root)return;const o=NC_O.find(x=>x.id===N.o[N.cur]),s=N.sel[o.id]||(N.sel[o.id]={}),done=!!N.ok[o.id];
+ root.innerHTML=`<div class="orders">${N.o.map((id,i)=>{const z=NC_O.find(x=>x.id===id);return `<button data-i="${i}" aria-pressed="${i===N.cur}"><span class="ono">Zákazka ${i+1}</span><b>${z.short}</b><span class="meta">${N.ok[id]?'<span class="ok">odovzdaná</span>':"rozpočet "+z.budget+" €"}</span></button>`}).join("")}</div>
+ <div class="box" style="padding:16px 18px;margin-top:14px"><h2 style="margin:0 0 6px">${o.short}</h2><p style="margin:0 0 10px">${o.t}</p><p class="mono" style="margin:0">Rozpočet: ${o.budget} €</p></div>
+ <div class="box" style="padding:16px 18px;margin-top:14px;display:grid;gap:12px">${Object.entries(NC_CAT).map(([c,C])=>`<label style="display:grid;gap:4px"><b>${C.n}</b><select data-c="${c}" ${done?"disabled":""}><option value="">vyber</option>${C.items.map(it=>`<option value="${it.id}" ${s[c]===it.id?"selected":""}>${it.n}${it.p?" · "+it.p+" €":""}</option>`).join("")}</select></label>`).join("")}
+ <div class="kv" style="margin:0"><span>Spolu</span><b class="num">${ncPrice(o,s)} € z ${o.budget} €</b></div>
+ <div class="act"><button class="lnk pri" id="ncGo" ${done?"disabled":""}>Odovzdať zákazku</button> <span class="mono">Pokusy: ${N.tries[o.id]||0}</span></div>
+ ${done?'<div class="res ok"><b>Zákazka odovzdaná.</b>Návrh spĺňa všetky požiadavky.</div>':N.last[o.id]?`<div class="res bad"><b>Zákazník návrh neprijal.</b>${N.last[o.id].map(x=>"<br>• "+x).join("")}</div>`:""}</div>`;
+ root.querySelectorAll(".orders button").forEach(b=>b.onclick=()=>{N.cur=+b.dataset.i;save();renderNC()});
+ root.querySelectorAll("select").forEach(x=>x.onchange=()=>{s[x.dataset.c]=x.value;log("Návrh siete",o.short,NC_CAT[x.dataset.c].n+": "+(x.value?ncItem(x.dataset.c,x.value).n:"nič"));save();renderNC()});
+ const go=$("#ncGo");if(go)go.onclick=()=>{const e=ncCheck(o,s);N.tries[o.id]=(N.tries[o.id]||0)+1;N.last[o.id]=e;if(!e.length)N.ok[o.id]=true;log("Návrh siete",o.short,e.length?e.join(" "):"odovzdaná, "+ncPrice(o,s)+" €",!e.length);save();renderNC();upd()}}
+const ncStat=()=>{const N=SV.nc;const k=N?N.o.filter(id=>N.ok[id]).length:0;return{ok:k,done:k}};
 /* 2.C – hardvér PC na známku */
 const HW_CLASSES=["2.C"];
 const HW_Q=[
@@ -1535,9 +1603,9 @@ function setMode(){
   if(PERM&&PICK.hw){[["p3","Komponenty PC a BIOS","Otázky o procesore, pamäti, diskoch, doske, zdroji, BIOS-e a perifériách. Každá otázka má iba jeden pokus, výsledok uvidíš až po odoslaní."],["p4","Servis PC a periférií","Vyber prípad vľavo. Najprv urob kontroly, až potom sa ukážu možnosti. Každý prípad má iba jeden pokus."]].forEach(([id,a,b])=>{$("#"+id+" .ph h1").textContent=a;$("#"+id+" .ph .hint").textContent=b});
     const nb=[...document.querySelectorAll(".nav button")];nb[2].firstChild.nodeValue="Komponenty ";nb[3].firstChild.nodeValue="Servis ";nb[0].hidden=false;nb[1].hidden=false;$("#p3 .bios").hidden=true;$("#rj").hidden=true;
     const rs=document.querySelectorAll(".rgrid span");rs[2].textContent="Komponenty";rs[3].textContent="Servis";document.querySelectorAll(".rgrid > div").forEach(d=>d.hidden=false)}
-  else if(PERM){(PICK.net?[["p3","Siete a aktívne prvky","Ethernet, kabeláž, optika, switch, router, IP adresy a služby siete. Každá otázka má iba jeden pokus, výsledok uvidíš až po odoslaní."],["p4","Kabeláž, návrh a servis siete","Vyber úlohu vľavo. Pri servisných prípadoch najprv urob kontroly, až potom sa ukážu možnosti. Každá úloha má iba jeden pokus."]]:[["p3","Diagnostika periférií","Tlačiarne, monitory, klávesnice, myši a USB. Každá otázka má iba jeden pokus, po odpovedi uvidíš vysvetlenie."],["p4","Servis PC, periférií a siete","Vyber úlohu vľavo. Pri servisných prípadoch najprv urob kontroly, až potom sa ukážu možnosti. Každá úloha má iba jeden pokus."]]).forEach(([id,a,b])=>{$("#"+id+" .ph h1").textContent=a;$("#"+id+" .ph .hint").textContent=b});
-    const nb=[...document.querySelectorAll(".nav button")];nb[2].firstChild.nodeValue=PICK.net?"Siete ":"Periférie ";nb[3].firstChild.nodeValue=PICK.net?"Návrh a servis siete ":"Servis PC a sieť ";nb[0].firstChild.nodeValue="Krimpovanie RJ45 ";nb[1].hidden=true;$("#p3 .bios").hidden=true;$("#orders").hidden=true;$("#req").hidden=true;$("#p1 .cfg").hidden=true;$("#rj").hidden=false;renderRJ();$("#p1 .ph h1").textContent="Krimpovanie kábla RJ45";$("#p1 .ph .hint").textContent="Urči poradie žíl v oboch konektoroch podľa normy. Kontrolovať môžeš viackrát, ale každá chybná kontrola sa počíta.";
-    const rs=document.querySelectorAll(".rgrid span");rs[0].textContent="Kábel RJ45";rs[2].textContent=(PICK.net?"Siete":"Periférie");rs[3].textContent="Kabeláž";const rd=document.querySelectorAll(".rgrid > div");rd[1].hidden=true}
+  else if(PERM){(PICK.net?[["p3","Siete a aktívne prvky","Ethernet, kabeláž, optika, switch, router, IP adresy a služby siete. Každá otázka má iba jeden pokus, výsledok uvidíš až po odoslaní."],["p4","Návrh siete","Pre každú zákazku vyber zariadenia tak, aby spĺňali všetky požiadavky zákazníka a zmestili sa do rozpočtu. Neúspešné odovzdanie sa počíta ako pokus."]]:[["p3","Diagnostika periférií","Tlačiarne, monitory, klávesnice, myši a USB. Každá otázka má iba jeden pokus, po odpovedi uvidíš vysvetlenie."],["p4","Servis PC, periférií a siete","Vyber úlohu vľavo. Pri servisných prípadoch najprv urob kontroly, až potom sa ukážu možnosti. Každá úloha má iba jeden pokus."]]).forEach(([id,a,b])=>{$("#"+id+" .ph h1").textContent=a;$("#"+id+" .ph .hint").textContent=b});
+    const nb=[...document.querySelectorAll(".nav button")];nb[2].firstChild.nodeValue=PICK.net?"Siete ":"Periférie ";nb[3].firstChild.nodeValue=PICK.net?"Návrh siete ":"Servis PC a sieť ";$("#diagDesk").hidden=!!PICK.net;$("#netcfg").hidden=!PICK.net;if(PICK.net)renderNC();nb[0].firstChild.nodeValue="Krimpovanie RJ45 ";nb[1].hidden=true;$("#p3 .bios").hidden=true;$("#orders").hidden=true;$("#req").hidden=true;$("#p1 .cfg").hidden=true;$("#rj").hidden=false;renderRJ();$("#p1 .ph h1").textContent="Krimpovanie kábla RJ45";$("#p1 .ph .hint").textContent="Urči poradie žíl v oboch konektoroch podľa normy. Kontrolovať môžeš viackrát, ale každá chybná kontrola sa počíta.";
+    const rs=document.querySelectorAll(".rgrid span");rs[0].textContent="Kábel RJ45";rs[2].textContent=(PICK.net?"Siete":"Periférie");rs[3].textContent=PICK.net?"Návrh siete":"Kabeláž";const rd=document.querySelectorAll(".rgrid > div");rd[1].hidden=true}
   else{const nb=[...document.querySelectorAll(".nav button")];nb[0].hidden=false;if(!L&&!(T2M&&PICK.v!==3))nb[1].hidden=false;const rd=document.querySelectorAll(".rgrid > div");rd[0].hidden=false;rd[1].hidden=T2M&&PICK.v!==3}
   {const X=(!T||(T2M&&PICK.v===3))&&!L&&SV.lg;document.querySelector('.nav [data-p="p7"]').hidden=!X;const lg=$("#lg");if(X){$("#p7").appendChild(lg);lg.hidden=false;renderLG()}else if(lg.parentNode.id==="p7"){$("#p1 .ph").after(lg)}}
 }
@@ -1613,23 +1681,24 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
   window.scrollTo(0,0);
 });
 let biosSt=[],diagSt=[];
+const DL=()=>PICK&&PICK.net&&SV.nc?SV.nc.o.length:DIAG.length;
 const sc=a=>({ok:a.filter(s=>s.pick!==null&&s.pick===s.ans).length,done:a.filter(s=>s.pick!==null).length});
 function upd(){
   const n=fullName()?fullName()+", "+profile.trieda:"";
-  const pc=Object.keys(passed).length,bs=sc(biosSt),ds=sc(diagSt),asmDone=aNext===STEPS.length;
-  $("#c1").textContent=T2M?mtScore()+"/4":(TEL||(PERM&&!PICK.hw))?(SV.rj&&SV.rj.ok?"✓":"–"):pc+"/"+ORDERS.length;$("#c2").textContent=aNext+"/"+STEPS.length;$("#c3").textContent=bs.done+"/"+BIOS.length;$("#c4").textContent=ds.done+"/"+DIAG.length;if(TEL&&SV.vr)$("#c6").textContent=(SV.vr.schOk?1:0)+(SV.vr.progOk?1:0)+"/2";
+  const pc=Object.keys(passed).length,bs=sc(biosSt),ds=PICK.net?ncStat():sc(diagSt),asmDone=aNext===STEPS.length;
+  $("#c1").textContent=T2M?mtScore()+"/4":(TEL||(PERM&&!PICK.hw))?(SV.rj&&SV.rj.ok?"✓":"–"):pc+"/"+ORDERS.length;$("#c2").textContent=aNext+"/"+STEPS.length;$("#c3").textContent=bs.done+"/"+BIOS.length;$("#c4").textContent=ds.done+"/"+DL();if(TEL&&SV.vr)$("#c6").textContent=(SV.vr.schOk?1:0)+(SV.vr.progOk?1:0)+"/2";
   if(LGM&&SV.lg){const g=lgScore();$("#c1").textContent=(g.pr+g.tb)+"/"+(g.prN+g.tbN)}
   if(!LGM&&(!TEL||T2M)&&SV.lg){const g=lgScore();$("#c7").textContent=(g.pr+g.tb)+"/"+(g.prN+g.tbN)}
   $("#rName").textContent=n||"Meno nevyplnené";
   $("#rDate").textContent="Vyplnené "+new Date().toLocaleString("sk-SK",{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
   $("#r1").textContent=T2M?mtScore()+" / 4":(TEL||(PERM&&!PICK.hw))?(SV.rj&&SV.rj.ok?"hotový":"nehotový"):pc+" / "+ORDERS.length;$("#r2").textContent=asmDone?aErr+" chýb":aNext+" / "+STEPS.length;
   if(LGM&&SV.lg){const g=lgScore();$("#r1").textContent=g.pr+" / "+g.prN;$("#r2").textContent=g.tb+" / "+g.tbN}
-  const hid=PERM&&!sent;$("#r3").textContent=hid?bs.done+" / "+BIOS.length+" hotových":bs.ok+" / "+BIOS.length;$("#r4").textContent=hid?ds.done+" / "+DIAG.length+" hotových":ds.ok+" / "+DIAG.length;
+  const hid=PERM&&!sent;$("#r3").textContent=hid?bs.done+" / "+BIOS.length+" hotových":bs.ok+" / "+BIOS.length;$("#r4").textContent=hid?ds.done+" / "+DL()+" hotových":ds.ok+" / "+DL();
   $("#rTable").innerHTML="<thead><tr><th>Časť</th><th>Stav</th><th>Výsledok</th></tr></thead><tbody>"+
    ((TEL||PERM)&&SV.rj?`<tr><td>Kábel RJ45 (${SV.rj.typ})</td><td>${SV.rj.ok?"zapojený správne":"nedokončený"}</td><td class="mono">pokusov: ${SV.rj.tries}</td></tr>`:"")+ORDERS.map(o=>`<tr><td>Zákazka ${o.no} · ${o.short}</td><td>${passed[o.id]?"odovzdaná":"neodovzdaná"}</td><td class="mono">${passed[o.id]?price(builds[o.id])+" € z "+o.budget+" €":"–"}</td></tr>`).join("")+
    (PERM&&!PICK.hw?"":T2M?`<tr><td>Pojmy</td><td>${mtScore()} / 4 skupín</td><td class="mono">chybných pokusov: ${mtErr()}</td></tr>`+(PICK.v===3?`<tr><td>Montáž zásuvky</td><td>${asmDone?"dokončená":"nedokončená"}</td><td class="mono">${asmDone?aErr+" chybných krokov":aNext+" / "+STEPS.length+" krokov"}</td></tr>`:""):LGM&&SV.lg?(g=>`<tr><td>Prevody</td><td>${g.pr} / ${g.prN} správne</td><td class="mono">chybných pokusov: ${SV.lg.pr.reduce((a,p)=>a+p.tries,0)}</td></tr><tr><td>Pravdivostné tabuľky</td><td>${g.tb} / ${g.tbN} správne</td><td class="mono">chybných pokusov: ${SV.lg.tb.reduce((a,t)=>a+t.tries,0)}</td></tr>`)(lgScore()):`<tr><td>Montáž</td><td>${asmDone?"dokončená":"nedokončená"}</td><td class="mono">${asmDone?aErr+" chybných krokov":aNext+" / "+STEPS.length+" krokov"}</td></tr>`)+`
     <tr><td>${PERM?(PICK.hw?"Komponenty":(PICK.net?"Siete":"Periférie")):LGM?"Logické členy":TEL?"Teória":"BIOS"}</td><td>${bs.done} / ${BIOS.length} zodpovedaných</td><td class="mono">${hid?"po odoslaní":bs.ok+" správne"}</td></tr>
-    <tr><td>${PERM?(PICK.hw?"Servis":"Kabeláž"):LGM?"Obvody":TEL?"Poruchy":"Servisné zákazky"}</td><td>${ds.done} / ${DIAG.length} uzavretých</td><td class="mono">${hid?"po odoslaní":ds.ok+" správne"}</td></tr>${TEL&&SV.vr?`<tr><td>Vrátnik – schéma</td><td>${SV.vr.schOk?"správna":"nedokončená"}</td><td class="mono">pokusov: ${SV.vr.schTries}</td></tr><tr><td>Vrátnik – program</td><td>${SV.vr.progOk?"funguje":"nedokončený"}</td><td class="mono">pokusov: ${SV.vr.progTries}</td></tr>`:""}</tbody>`;
+    <tr><td>${PERM?(PICK.hw?"Servis":PICK.net?"Návrh siete":"Kabeláž"):LGM?"Obvody":TEL?"Poruchy":"Servisné zákazky"}</td><td>${ds.done} / ${DL()} uzavretých</td><td class="mono">${hid?"po odoslaní":ds.ok+" správne"}</td></tr>${TEL&&SV.vr?`<tr><td>Vrátnik – schéma</td><td>${SV.vr.schOk?"správna":"nedokončená"}</td><td class="mono">pokusov: ${SV.vr.schTries}</td></tr><tr><td>Vrátnik – program</td><td>${SV.vr.progOk?"funguje":"nedokončený"}</td><td class="mono">pokusov: ${SV.vr.progTries}</td></tr>`:""}</tbody>`;
 }
 $("#whoName").textContent="";
 /* štart */
@@ -1676,7 +1745,7 @@ function renderFeedback(){
       else if(x.pick!==x.ans)bad.push(li("bad",PERM?`<b>${q.s}:</b> nesprávne.`:`<b>${q.s}:</b> tvoja odpoveď „${esc(x.opts[x.pick])}“. <span class="why">Správne: ${esc(x.opts[x.ans])}. ${esc(q.e)}</span>`));});
     const ok=st.filter(x=>x.pick!==null&&x.pick===x.ans).length;
     return `<div><h3>${name}: ${ok} z ${list.length} správne</h3><ul>${bad.join("")||li("ok","Všetko správne.")}</ul></div>`;};
-  h+=desk(PERM?(PICK.hw?"Komponenty":(PICK.net?"Siete":"Periférie")):LGM?"Logické členy":TEL?"Teória":"BIOS",BIOS,biosSt)+desk(PERM?(PICK.hw?"Servis":"Kabeláž"):LGM?"Obvody":TEL?"Poruchy":"Servis",DIAG,diagSt);
+  h+=desk(PERM?(PICK.hw?"Komponenty":(PICK.net?"Siete":"Periférie")):LGM?"Logické členy":TEL?"Teória":"BIOS",BIOS,biosSt)+(PICK.net&&SV.nc?`<div><h3>Návrh siete</h3><ul>${SV.nc.o.map(id=>{const z=NC_O.find(x=>x.id===id);return SV.nc.ok[id]?li("ok",`${z.short}: odovzdaná, pokusov ${SV.nc.tries[id]}.`):li("bad",`${z.short}: neodovzdaná (pokusov ${SV.nc.tries[id]||0}).`)}).join("")}</ul></div>`:desk(PERM?(PICK.hw?"Servis":"Kabeláž"):LGM?"Obvody":TEL?"Poruchy":"Servis",DIAG,diagSt));
   h+=`<div><h3>Odchody zo stránky</h3><ul>${li(awayN?"bad":"ok",awayN?`Stránku si opustil ${awayN}× (spolu ${awaySec} s).`:"Stránku si počas práce neopustil.")}</ul></div></div>`;
   const fb=$("#feedback");fb.innerHTML=h;fb.hidden=false;fb.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1685,10 +1754,10 @@ $("#send").onclick=async()=>{
   const m=$("#sendMsg");m.hidden=false;
   if(sent)return;
   if(!ENDPOINT){m.className="note bad";m.textContent="Odosielanie ešte nie je nastavené. Povedz to majstrovi.";return}
-  const bs=sc(biosSt),ds=sc(diagSt),errs=LOG.filter(l=>l.ok==="nie"&&l.cast!=="Dozor").length;
+  const bs=sc(biosSt),ds=PICK.net?ncStat():sc(diagSt),errs=LOG.filter(l=>l.ok==="nie"&&l.cast!=="Dozor").length;
   const payload={meno:profile.meno,priezvisko:profile.priezvisko,trieda:profile.trieda,zaciatok:new Date(T0||Date.now()).toISOString(),koniec:new Date().toISOString(),
     minut:T0?Math.round((Date.now()-T0)/60000):0,zostavy:T2M?mtScore():PERM&&PICK.hw?Object.keys(passed).length:PERM?(SV.rj&&SV.rj.ok?1:0):LGM?lgScore().pr:TEL?(SV.rj&&SV.rj.ok?1:0):Object.keys(passed).length,montaz_hotova:T2M?(PICK.v===3?aNext===STEPS.length:""):PERM&&PICK.hw?aNext===STEPS.length:PERM?"":LGM?lgScore().tb===lgT().length:aNext===STEPS.length,montaz_chyby:T2M?(PICK.v===3?aErr:mtErr()):PERM&&PICK.hw?aErr:PERM?(SV.rj?Math.max(0,SV.rj.tries-(SV.rj.ok?1:0)):""):LGM?lgScore().err:aErr,
-    bios:bs.ok,bios_spolu:BIOS.length,servis:ds.ok,servis_spolu:DIAG.length,chyby_spolu:errs,kroky:LOG};
+    bios:bs.ok,bios_spolu:BIOS.length,servis:ds.ok,servis_spolu:DL(),chyby_spolu:errs,kroky:LOG};
   $("#send").disabled=true;m.className="note";m.textContent="Odosielam…";
   try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     sent=true;try{localStorage.removeItem(SKEY)}catch(e){}m.className="note ok";m.textContent="Výsledky sú odoslané majstrovi. Nižšie vidíš spätnú väzbu. Po obnovení stránky budeš odhlásený.";renderFeedback();$("#send").textContent="Odoslané"}
@@ -1728,7 +1797,7 @@ function applyPick(pk,savedDesks){
   if(!savedDesks||order.length!==STEPS.length){order=shuffle(STEPS.map((_,i)=>i));if(!savedDesks){aNext=0;aErr=0}}
   if(!LGM&&!TEL&&pk.lvl==="ľahká"&&!SV.lg)SV={...SV,lg:lgInit(true)};
   if(PERM&&pk.hw){ORDERS=PICK.o.map(i=>ORDERS_ALL[i]);BIOS=PICK.b.map(i=>HWP[i]);DIAG=PICK.d.map(i=>KAB_D[i]);ORDERS.forEach(o=>{if(!builds[o.id])builds[o.id]={storage:[]}});if(!ORDERS.some(o=>o.id===cur))cur=ORDERS[0].id}
-  else if(PERM){ORDERS=[];BIOS=PICK.b.map(i=>(pk.net?NET_Q:PER_Q)[i]);DIAG=PICK.d.map(i=>(pk.net?NETP:KAB_D)[i]);if(!SV.rj)SV={...SV,rj:rjInit(pk.rj||"priamy")}}
+  else if(PERM){ORDERS=[];BIOS=PICK.b.map(i=>(pk.net?NET_Q:PER_Q)[i]);DIAG=pk.net?[]:PICK.d.map(i=>KAB_D[i]);if(pk.net&&!SV.nc)SV={...SV,nc:ncInit()};if(!SV.rj)SV={...SV,rj:rjInit(pk.rj||"priamy")}}
   else if(LGM){ORDERS=[];BIOS=PICK.b.map(i=>LOG_Q[i]);DIAG=PICK.d.map(i=>LOG_D[i]);if(!savedDesks||!SV.lg)SV={...SV,lg:lgInit()}}
   else if(TEL&&pk.t2){ORDERS=[];const v3=pk.v===3;BIOS=PICK.b.map(i=>(v3?T3_Q:T2_Q)[i]);DIAG=PICK.d.map(i=>(v3?T3_D:T2_D)[i]);if(v3&&!SV.lg)SV={...SV,lg:lgInit(true)};if(!SV.mt)SV={...SV,mt:mtInit()}}
   else if(TEL){ORDERS=[];BIOS=PICK.b.map(i=>TEL_Q[i]);DIAG=PICK.d.map(i=>TEL_D[i]);if(!savedDesks)SV={start:pk.sv||1,sel:{},ok:false,tries:0};if(!SV.rj)SV.rj=rjInit(pk.rj||"priamy");if(!SV.vr)SV.vr=vrInit()}
@@ -1736,7 +1805,7 @@ function applyPick(pk,savedDesks){
     ORDERS.forEach(o=>{if(!builds[o.id])builds[o.id]={storage:[]}});
     if(!ORDERS.some(o=>o.id===cur))cur=ORDERS[0].id;}
   biosSt=makeDesk(BIOS,$("#biosDesk"),PERM?(pk.hw?"H-":"P-"):LGM?"L-":TEL?"T-":"B-",PERM?(pk.hw?"Komponenty":(PICK.net?"Siete":"Periférie")):LGM?"Logické členy":TEL?"Teória":"BIOS",savedDesks?savedDesks.bios:null);
-  diagSt=makeDesk(DIAG,$("#diagDesk"),PERM?"K-":LGM?"O-":TEL?"P-":"S-",PERM?(pk.hw?"Servis":"Kabeláž"):LGM?"Obvody":TEL?"Poruchy":"Servis",savedDesks?savedDesks.diag:null);
+  diagSt=pk.net?[]:makeDesk(DIAG,$("#diagDesk"),PERM?"K-":LGM?"O-":TEL?"P-":"S-",PERM?(pk.hw?"Servis":"Kabeláž"):LGM?"Obvody":TEL?"Poruchy":"Servis",savedDesks?savedDesks.diag:null);
   setMode();renderAsm();
   if(TEL||LGM||(PERM&&!pk.hw))upd();else renderCfg();
 }
