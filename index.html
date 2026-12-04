@@ -275,7 +275,7 @@ tr:last-child td{border-bottom:0}
     <div><h1>Prihlásenie technika</h1><p class="hint">Vyplň svoje údaje. Zaznamená sa k nim celý postup práce a na konci výsledok odošleš majstrovi.</p></div>
     <label class="fld">Meno<input id="fMeno" autocomplete="given-name" required></label>
     <label class="fld">Priezvisko<input id="fPriez" autocomplete="family-name" required></label>
-    <label class="fld">Trieda<select id="fTrieda" required><option value="">Vyber triedu</option><option>1.D</option><option>2.C</option><option>2.G</option><option>3.C</option></select></label>
+    <label class="fld">Trieda<select id="fTrieda" required><option value="">Vyber triedu</option><option>1.D</option><option>2.C</option><option>2.G</option><option>3.C</option><option value="Ukážka">Ukážka – deň otvorených dverí</option></select></label>
     <div class="err" id="fErr"></div>
     <button class="lnk pri" type="submit">Začať prácu</button>
     <p class="hint" style="font-size:13px"><b>Počas práce neodchádzaj z tejto stránky.</b> Každé prepnutie na iné okno alebo kartu sa zaznamená aj s časom.</p>
@@ -1259,7 +1259,7 @@ function lgCheckTb(ti){const t=lgT()[ti],s=SV.lg.tb[ti],R=rows(t.n);
 function lgScore(){const G=SV.lg;return{pr:G.pr.filter(p=>p.ok).length,prN:G.pr.length,tb:G.tb.filter(t=>t.ok).length,tbN:G.tb.length,err:G.pr.reduce((a,p)=>a+p.tries,0)+G.tb.reduce((a,t)=>a+t.tries,0)}}
 
 /* 3.C – periférie a kabeláž */
-const PER_CLASSES=["3.C"];const NET_CASE=["Servis: učebňa bez internetu","Servis: kancelária na 100 Mb/s","Servis: nový kábel nefunguje"];let PERM=false;
+const PER_CLASSES=["3.C","Ukážka"];const NET_CASE=["Servis: učebňa bez internetu","Servis: kancelária na 100 Mb/s","Servis: nový kábel nefunguje"];let PERM=false;
 const PER_Q=[
  {s:"Laserová tlačiareň: bledá tlač",t:"Laserová tlačiareň tlačí celé strany rovnomerne čoraz bledšie. Čo je najpravdepodobnejšia príčina?",o:["Dochádza toner v kazete","Je zapnutý úsporný režim","Papier je príliš hrubý","Fixačná jednotka nehreje"],a:0,e:"Rovnomerne bledá tlač je typický príznak dochádzajúceho tonera."},
  {s:"Laserová tlačiareň: toner sa zotiera",t:"Po vytlačení sa toner dá z papiera zotrieť prstom. Ktorá časť je chybná?",o:["Fixačná jednotka (fuser)","Kazeta s tonerom","Prenosový valec","Laserová skenovacia jednotka"],a:0,e:"Fixačná jednotka teplom a tlakom zapeká toner do papiera. Keď nehreje, toner ostane len na povrchu."},
@@ -1704,9 +1704,9 @@ function upd(){
 $("#whoName").textContent="";
 /* štart */
 $("#startForm").onsubmit=e=>{e.preventDefault();
-  const m=$("#fMeno").value.trim(),p=$("#fPriez").value.trim(),t=$("#fTrieda").value;
+  const t=$("#fTrieda").value,m=$("#fMeno").value.trim()||(t==="Ukážka"?"Návštevník":""),p=$("#fPriez").value.trim()||(t==="Ukážka"?"DOD":"");
   if(!m||!p||!t){$("#fErr").textContent="Vyplň meno, priezvisko a vyber triedu.";return}
-  if(!["1.D","2.C","2.G","3.C"].includes(t)){$("#fErr").textContent="Vyber triedu zo zoznamu.";return}
+  if(!["1.D","2.C","2.G","3.C","Ukážka"].includes(t)){$("#fErr").textContent="Vyber triedu zo zoznamu.";return}
   Object.assign(profile,{meno:m,priezvisko:p,trieda:t});applyPick(makePick(t),null);
   $("#whoName").textContent=fullName()+" · "+t;$("#start").hidden=true;log("Štart","prihlásenie",fullName()+", "+t);log("Štart","pridelené zadanie","obtiažnosť: "+PICK.lvl+(TEL?(SV.rj?" | kábel RJ45: "+SV.rj.typ:"")+" | teória: "+BIOS.map(q=>q.s).join(", ")+" | poruchy: "+DIAG.map(q=>q.s).join(", "):" | zákazky: "+ORDERS.map(o=>o.no+" "+o.short).join(", ")+" | BIOS: "+BIOS.map(q=>q.s).join(", ")+" | servis: "+DIAG.map(q=>q.s).join(", ")));upd();window.scrollTo(0,0)};
 /* dozor: odchod zo stránky */
@@ -1759,6 +1759,7 @@ $("#send").onclick=async()=>{
   const payload={meno:profile.meno,priezvisko:profile.priezvisko,trieda:profile.trieda,zaciatok:new Date(T0||Date.now()).toISOString(),koniec:new Date().toISOString(),
     minut:T0?Math.round((Date.now()-T0)/60000):0,zostavy:T2M?mtScore():PERM&&PICK.hw?Object.keys(passed).length:PERM?(SV.rj&&SV.rj.ok?1:0):LGM?lgScore().pr:TEL?(SV.rj&&SV.rj.ok?1:0):Object.keys(passed).length,montaz_hotova:T2M?(PICK.v===3?aNext===STEPS.length:""):PERM&&PICK.hw?aNext===STEPS.length:PERM?"":LGM?lgScore().tb===lgT().length:aNext===STEPS.length,montaz_chyby:T2M?(PICK.v===3?aErr:mtErr()):PERM&&PICK.hw?aErr:PERM?(SV.rj?Math.max(0,SV.rj.tries-(SV.rj.ok?1:0)):""):LGM?lgScore().err:aErr,
     bios:bs.ok,bios_spolu:BIOS.length,servis:ds.ok,servis_spolu:DL(),chyby_spolu:errs,kroky:LOG};
+  if(profile.trieda==="Ukážka"){sent=true;try{localStorage.removeItem(SKEY)}catch(e){}m.className="note ok";m.textContent="Toto bola ukážka, výsledky sa nikam neodosielajú. Nižšie vidíš, ako sa ti darilo.";renderFeedback();$("#send").textContent="Hotovo";$("#send").disabled=true;return}
   $("#send").disabled=true;m.className="note";m.textContent="Odosielam…";
   try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     sent=true;try{localStorage.removeItem(SKEY)}catch(e){}m.className="note ok";m.textContent="Výsledky sú odoslané majstrovi. Nižšie vidíš spätnú väzbu. Po obnovení stránky budeš odhlásený.";renderFeedback();$("#send").textContent="Odoslané"}
