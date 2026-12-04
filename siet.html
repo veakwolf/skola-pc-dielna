@@ -34,7 +34,7 @@ aside h2{margin:0;font-size:22px}aside p{margin:0;line-height:1.5;color:#c9d1d9;
 .pkt{filter:drop-shadow(0 0 6px currentColor)}
 </style></head><body>
 <header><h1>Postav si <span>počítačovú sieť</span></h1>
-<div class="modes"><button data-m="build" class="on">1. Zapoj sieť</button><button data-m="send">2. Pošli dáta</button><button data-m="fix">3. Oprav poruchu</button></div></header>
+<div class="modes"><button id="bDemo" style="background:#238636;border-color:#238636;color:#fff">▶ Spusti ukážku</button><button id="bOut" style="background:#da3633;border-color:#da3633;color:#fff">⚡ Výpadok internetu</button><button data-m="build" class="on">1. Zapoj sieť</button><button data-m="send">2. Pošli dáta</button><button data-m="fix">3. Oprav poruchu</button></div></header>
 <main><svg id="sv" viewBox="0 0 1000 700"></svg>
 <aside><h2 id="ti"></h2><p id="tx"></p><div class="act" id="act"></div>
 <div class="stat"><div><b id="sPk">0</b><span>poslaných paketov</span></div><div><b id="sOn">0</b><span>pripojených zariadení</span></div></div>
@@ -101,5 +101,17 @@ function setMode(m){mode=m;sel=null;document.querySelectorAll(".modes button").f
  const ac=document.getElementById("act");ac.innerHTML="";a.forEach(([l,f],i)=>{const b=document.createElement("button");b.textContent=l;if(!i)b.className="pri";b.onclick=f;ac.appendChild(b)});
  if(m==="fix"&&!Object.keys(BAD).length)MODES.fix[2][0][1]();upd()}
 document.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+let demo=null;
+function connectAll(){for(const k in L)ST[k]=1;for(const k in N)if(!["net","rt","sw","ap"].includes(k)&&!N[k].ip){N[k].ip="192.168.1."+(ipN++);N[k].ipEl.textContent=N[k].ip}upd()}
+function tick(){const dev=Object.keys(N).filter(k=>!["net","rt","sw","ap"].includes(k)&&ST[k]);if(!dev.length)return;
+ const a=dev[Math.floor(Math.random()*dev.length)];
+ if(!on(a)){const p=path(a);const stop=p.findIndex(k=>!on(k)&&BAD[k]);const seq=p.slice(0,Math.max(stop,1)+1);const msg=BAD.rt?"internet nedostupný":"sieť nedostupná";fly(seq,"#f85149",()=>{lg(`<i>✗ ${N[a].n}: ${msg}</i>`)});return}
+ const others=dev.filter(k=>k!==a&&on(k));const b=Math.random()<.55||!others.length?"net":others[Math.floor(Math.random()*others.length)];
+ const r=route(a,b);fly(r,b==="net"?"#58a6ff":"#ff7a2f",()=>{pk++;upd();fly([...r].reverse(),"#3fb950",()=>{pk++;upd()})})}
+document.getElementById("bDemo").onclick=()=>{connectAll();if(demo){clearInterval(demo);demo=null;document.getElementById("bDemo").textContent="▶ Spusti ukážku";lg("Ukážka zastavená");return}
+ demo=setInterval(tick,450);document.getElementById("bDemo").textContent="⏸ Zastav ukážku";lg("<b>▶ Celá sieť je zapojená, dáta prúdia.</b>\n  modré = internet, oranžové = v sieti, zelené = odpoveď")};
+document.getElementById("bOut").onclick=()=>{const b=document.getElementById("bOut");
+ if(BAD.rt){delete BAD.rt;upd();b.textContent="⚡ Výpadok internetu";lg("<b>✓ Internet je späť, všetko znova funguje.</b>")}
+ else{connectAll();BAD.rt=1;upd();b.textContent="🔧 Obnoviť internet";lg("<i>⚡ Výpadok! Kábel od poskytovateľa je prerušený.\n  Router nemá spojenie → nefunguje nič.</i>")}};
 draw();setMode("build");lg("Internet, router a switch sú pripravené. Zapoj ostatné zariadenia.");
 </script></body></html>
