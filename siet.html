@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postav si sieť – PC Dielňa</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#0d1117;color:#e6edf3;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:18px;padding:14px 24px;background:#161b22;border-bottom:1px solid #30363d}
+header h1{margin:0;font-size:24px;flex:1}header h1 span{color:#ff7a2f}
+.modes{display:flex;gap:8px}
+.modes button,.act button{font:600 16px inherit;padding:10px 16px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.modes button.on{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
+main{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
+svg{width:100%;height:100%;display:block}
+aside{background:#161b22;border-left:1px solid #30363d;padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+aside h2{margin:0;font-size:22px}aside p{margin:0;line-height:1.5;color:#c9d1d9;font-size:16px}
+.act{display:flex;flex-direction:column;gap:8px}
+.act button.pri{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
+#log{font:14px Consolas,monospace;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;flex:1;min-height:140px;overflow:auto;white-space:pre-wrap;color:#8b949e}
+#log b{color:#3fb950;font-weight:normal}#log i{color:#f85149;font-style:normal}#log u{color:#ffb36b;text-decoration:none}
+.stat{display:flex;gap:10px}.stat div{flex:1;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px;text-align:center}
+.stat b{display:block;font-size:26px;color:#ff7a2f}.stat span{font-size:12px;color:#8b949e}
+.node{cursor:pointer}.node rect.box{fill:#21262d;stroke:#30363d;stroke-width:2;transition:all .3s}
+.node.on rect.box{stroke:#3fb950;fill:#132a1b}.node.bad rect.box{stroke:#f85149;fill:#2d1416}
+.node.sel rect.box{stroke:#ff7a2f;stroke-width:4}
+.node:hover rect.box{stroke:#ff7a2f}
+.node text{fill:#e6edf3;font-size:15px;text-anchor:middle;pointer-events:none}
+.node .ip{fill:#8b949e;font:12px Consolas,monospace}
+.node .ico{font-size:34px}
+.cab{stroke:#30363d;stroke-width:5;fill:none;stroke-linecap:round;transition:stroke .3s}
+.cab.on{stroke:#3fb950}.cab.bad{stroke:#f85149;stroke-dasharray:10 8}.cab.wifi{stroke-dasharray:4 8;stroke-width:3}
+.cab.test{stroke:#ffd33d}.cab.hit{cursor:pointer}
+.led{fill:#30363d}.on .led{fill:#3fb950;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.3}}
+.pkt{filter:drop-shadow(0 0 6px currentColor)}
+</style></head><body>
+<header><h1>Postav si <span>počítačovú sieť</span></h1>
+<div class="modes"><button data-m="build" class="on">1. Zapoj sieť</button><button data-m="send">2. Pošli dáta</button><button data-m="fix">3. Oprav poruchu</button></div></header>
+<main><svg id="sv" viewBox="0 0 1000 700"></svg>
+<aside><h2 id="ti"></h2><p id="tx"></p><div class="act" id="act"></div>
+<div class="stat"><div><b id="sPk">0</b><span>poslaných paketov</span></div><div><b id="sOn">0</b><span>pripojených zariadení</span></div></div>
+<div id="log"></div></aside></main>
+<script>
+const N={
+ net:{x:500,y:60,ic:"☁️",n:"Internet",ip:"poskytovateľ"},
+ rt:{x:500,y:190,ic:"📡",n:"Router",ip:"192.168.1.1"},
+ sw:{x:500,y:330,ic:"🔀",n:"Switch",ip:""},
+ ap:{x:830,y:330,ic:"📶",n:"Wi-Fi AP",ip:"192.168.1.2"},
+ pc1:{x:150,y:520,ic:"🖥️",n:"Počítač 1"},pc2:{x:330,y:600,ic:"💻",n:"Počítač 2"},
+ pr:{x:520,y:620,ic:"🖨️",n:"Tlačiareň"},cam:{x:170,y:330,ic:"📹",n:"Kamera"},
+ tv:{x:700,y:600,ic:"📺",n:"Televízor"},ph:{x:900,y:520,ic:"📱",n:"Mobil",wifi:1},nb:{x:900,y:160,ic:"💻",n:"Notebook",wifi:1}};
+const L={rt:"net",sw:"rt",ap:"sw",pc1:"sw",pc2:"sw",pr:"sw",cam:"sw",tv:"sw",ph:"ap",nb:"ap"};
+const ST={net:1,rt:1,sw:1};const BAD={};let mode="build",sel=null,pk=0,ipN=10;
+const sv=document.getElementById("sv"),NS="http://www.w3.org/2000/svg";
+const el=(t,a,p=sv)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const lg=h=>{const l=document.getElementById("log");l.innerHTML=h+"\n"+l.innerHTML};
+const cab={},nd={};
+function draw(){sv.innerHTML="";
+ for(const k in L){const a=N[k],b=N[L[k]];cab[k]=el("path",{d:`M${a.x},${a.y} C${a.x},${(a.y+b.y)/2} ${b.x},${(a.y+b.y)/2} ${b.x},${b.y}`,class:"cab"+(N[k].wifi?" wifi":"")});
+  cab[k].onclick=()=>cabClick(k)}
+ for(const k in N){const n=N[k],g=el("g",{class:"node",transform:`translate(${n.x},${n.y})`});nd[k]=g;
+  el("rect",{class:"box",x:-62,y:-44,width:124,height:88,rx:12},g);
+  const t1=el("text",{class:"ico",y:2},g);t1.textContent=n.ic;
+  const t2=el("text",{y:26},g);t2.textContent=n.n;
+  const t3=el("text",{class:"ip",y:40},g);t3.textContent=n.ip||"";n.ipEl=t3;
+  el("circle",{class:"led",cx:50,cy:-32,r:5},g);
+  g.onclick=()=>nodeClick(k)}
+ upd()}
+function on(k){return k==="net"||(ST[k]&&!BAD[k]&&on(L[k]))}
+function upd(){let c=0;for(const k in N){nd[k].classList.toggle("on",on(k));nd[k].classList.toggle("bad",!!ST[k]&&!on(k)&&k!=="net");nd[k].classList.toggle("sel",sel===k);
+  if(L[k]){cab[k].classList.toggle("on",!!ST[k]&&!BAD[k]);cab[k].classList.toggle("bad",!!BAD[k]);cab[k].classList.toggle("hit",mode==="fix")}
+  if(on(k)&&!["net","rt","sw"].includes(k))c++}
+ document.getElementById("sOn").textContent=c;document.getElementById("sPk").textContent=pk}
+function path(a){const p=[a];while(a!=="net"&&L[a]){a=L[a];p.push(a)}return p}
+function route(a,b){const pa=path(a),pb=path(b);const c=pa.find(x=>pb.includes(x));return[...pa.slice(0,pa.indexOf(c)+1),...pb.slice(0,pb.indexOf(c)).reverse()]}
+function fly(seq,color,cb){let i=0;const d=el("circle",{r:9,fill:color,class:"pkt",style:"color:"+color});
+ const step=()=>{if(i>=seq.length-1){d.remove();cb&&cb();return}const A=N[seq[i]],B=N[seq[i+1]],up=L[seq[i]]===seq[i+1];const c=cab[up?seq[i]:seq[i+1]];
+  const len=c.getTotalLength();let t0=null;const an=ts=>{t0=t0||ts;let f=Math.min((ts-t0)/450,1);const pt=c.getPointAtLength(up?f*len:(1-f)*len);d.setAttribute("cx",pt.x);d.setAttribute("cy",pt.y);
+   if(f<1)requestAnimationFrame(an);else{i++;step()}};requestAnimationFrame(an)};step()}
+function nodeClick(k){
+ if(mode==="build"){if(ST[k]||!L[k])return;if(!on(L[k])){lg(`<i>✗ ${N[k].n}: najprv zapoj ${N[L[k]].n}</i>`);return}
+  ST[k]=1;upd();const ip="192.168.1."+(ipN++);
+  fly([k,...path(k).slice(1,3)],"#58a6ff",()=>fly([...path(k).slice(0,3)].reverse(),"#3fb950",()=>{if(k!=="ap"){N[k].ip=ip;N[k].ipEl.textContent=ip}pk+=2;upd();
+   lg(`<b>✓ ${N[k].n} – ${N[k].wifi?"pripojené cez Wi-Fi":"zapojené káblom"}</b>${k!=="ap"?`\n  DHCP pridelil IP ${ip}`:""}`)}));
+  lg(`<u>→ ${N[k].n} žiada o IP adresu (DHCP)…</u>`)}
+ else if(mode==="send"){if(!on(k)||k==="sw"){lg(`<i>✗ ${N[k].n} nie je v sieti</i>`);return}
+  if(!sel){sel=k;upd();lg(`<u>Odosielateľ: ${N[k].n}. Klikni na príjemcu.</u>`);return}
+  if(sel===k){sel=null;upd();return}const a=sel,b=k;sel=null;upd();const r=route(a,b);
+  lg(`<u>→ ${N[a].n} posiela dáta pre ${N[b].n}</u>\n  cesta: ${r.map(x=>N[x].n).join(" → ")}`);
+  fly(r,"#ff7a2f",()=>{pk++;upd();fly([...r].reverse(),"#3fb950",()=>{pk++;upd();lg(`<b>✓ ${N[b].n} odpovedal (${r.length-1} skokov)</b>`)})})}
+}
+function cabClick(k){if(mode!=="fix"||!ST[k])return;const c=cab[k];c.classList.add("test");
+ lg(`<u>Tester: kábel ${N[k].n} – ${N[L[k]].n}…</u>`);
+ setTimeout(()=>{c.classList.remove("test");if(BAD[k]){delete BAD[k];upd();lg(`<b>✓ Porucha nájdená! Kábel bol prerušený, vymenený za nový.</b>`);fly([k,...path(k).slice(1)],"#3fb950")}
+  else lg(`  kábel je v poriadku (1-1, 2-2 … 8-8)`)},700)}
+const MODES={
+ build:["Zapoj sieť","Klikaj na zariadenia a zapoj ich do siete. Každé zariadenie si od routera vypýta IP adresu. Mobil a notebook sa pripájajú cez Wi-Fi, ale len keď je zapojený prístupový bod.",[["Zapoj všetko naraz",()=>{const o=["ap","pc1","pc2","pr","cam","tv","ph","nb"];o.forEach((k,i)=>setTimeout(()=>nodeClick(k),i*500))}],["Odpoj všetko",()=>{for(const k in L)if(k!=="rt"&&k!=="sw")delete ST[k];for(const k in N)if(!["net","rt"].includes(k)){N[k].ip=k==="ap"?N[k].ip:"";N[k].ipEl.textContent=N[k].ip||""}ipN=10;upd();lg("Sieť odpojená")}]]],
+ send:["Pošli dáta","Klikni na zariadenie, ktoré posiela, a potom na to, ktoré má prijať. Uvidíš, ako idú dáta cez switch a router. Skús poslať niečo aj na Internet.",[["Mobil pozerá YouTube",()=>{if(!on("ph"))return lg("<i>✗ Mobil nie je pripojený</i>");sel="ph";nodeClick("net")}],["Počítač 1 tlačí",()=>{if(!on("pc1")||!on("pr"))return lg("<i>✗ Zapoj počítač 1 aj tlačiareň</i>");sel="pc1";nodeClick("pr")}],["Kamera posiela video",()=>{if(!on("cam")||!on("pc2"))return lg("<i>✗ Zapoj kameru aj počítač 2</i>");sel="cam";nodeClick("pc2")}]]],
+ fix:["Oprav poruchu","Niekde v sieti je prerušený kábel. Zariadenia za ním sú červené. Klikaj na káble a testerom nájdi ten pokazený.",[["Spôsob novú poruchu",()=>{const c=Object.keys(L).filter(k=>ST[k]&&!N[k].wifi&&k!=="rt"&&!BAD[k]);if(!c.length)return lg("<i>Najprv zapoj zariadenia v kroku 1</i>");const k=c[Math.floor(Math.random()*c.length)];BAD[k]=1;upd();lg("<i>⚠ Niektorým zariadeniam vypadla sieť! Nájdi pokazený kábel.</i>")}]]]};
+function setMode(m){mode=m;sel=null;document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+ const[t,x,a]=MODES[m];document.getElementById("ti").textContent=t;document.getElementById("tx").textContent=x;
+ const ac=document.getElementById("act");ac.innerHTML="";a.forEach(([l,f],i)=>{const b=document.createElement("button");b.textContent=l;if(!i)b.className="pri";b.onclick=f;ac.appendChild(b)});
+ if(m==="fix"&&!Object.keys(BAD).length)MODES.fix[2][0][1]();upd()}
+document.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+draw();setMode("build");lg("Internet, router a switch sú pripravené. Zapoj ostatné zariadenia.");
+</script></body></html>
