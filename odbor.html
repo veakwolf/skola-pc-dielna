@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanik počítačových sietí – SOŠE Trnava</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#0d1117;color:#e6edf3;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:16px 40px;border-bottom:1px solid #30363d;background:#161b22}
+header .logo{width:46px;height:46px;border:3px solid #ff7a2f;border-radius:8px;display:grid;place-items:center;font:700 20px Consolas,monospace;color:#ff7a2f}
+header h1{margin:0;font-size:26px;flex:1}header h1 small{display:block;font-size:15px;color:#8b949e;font-weight:500}
+header a{color:#fff;background:#ff7a2f;padding:12px 20px;border-radius:8px;font-weight:700;text-decoration:none}
+main{flex:1;position:relative}
+.sl{position:absolute;inset:0;padding:56px 80px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateX(40px);transition:opacity .6s,transform .6s;pointer-events:none}
+.sl.on{opacity:1;transform:none;pointer-events:auto}
+.tag{color:#ff7a2f;font:700 18px Consolas,monospace;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+h2{font-size:64px;margin:0 0 24px;line-height:1.05}
+.lead{font-size:30px;color:#c9d1d9;max-width:1100px;line-height:1.45;margin:0}
+.big{font-size:110px;font-weight:800;color:#ff7a2f;line-height:1}
+.grid{display:grid;gap:22px;margin-top:10px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:26px 28px;border-top:5px solid #ff7a2f}
+.card h3{margin:0 0 12px;font-size:28px}.card p,.card li{font-size:21px;color:#c9d1d9;line-height:1.45;margin:0}
+.card ul{margin:0;padding-left:22px}.card .n{font:700 16px Consolas,monospace;color:#8b949e;margin-bottom:6px}
+.facts{display:flex;gap:60px;margin-top:40px}.facts div span{display:block;font-size:22px;color:#8b949e;margin-top:6px}
+footer{display:flex;align-items:center;gap:10px;padding:14px 40px;border-top:1px solid #30363d;background:#161b22}
+footer button{width:46px;height:8px;border:0;border-radius:4px;background:#30363d;cursor:pointer;padding:0}
+footer button.on{background:#ff7a2f}
+footer .nav{margin-left:auto;display:flex;gap:8px}
+footer .nav button{width:auto;height:auto;padding:10px 18px;font:600 16px inherit;color:#e6edf3;background:#21262d;border:1px solid #30363d;border-radius:8px}
+</style></head><body>
+<header><div class="logo">PC</div><h1>Mechanik počítačových sietí<small>SOŠE Trnava · študijný odbor 2682 K</small></h1><a href="siet.html">Vyskúšaj si sieť</a></header>
+<main>
+<section class="sl"><div class="tag">Študijný odbor 2682 K</div><h2>Mechanik<br>počítačových sietí</h2>
+<p class="lead">Počítače a siete sú všade: v škole, v nemocnici, v obchode aj doma. Naučíme ťa ich postaviť, nastaviť a opraviť.</p>
+<div class="facts"><div><div class="big">4</div><span>roky štúdia</span></div><div><div class="big">M</div><span>maturita</span></div></div></section>
+
+<section class="sl"><div class="tag">Čo sa naučíš</div><h2>Od súčiastky po celú sieť</h2>
+<div class="grid g4">
+<div class="card"><h3>Počítač</h3><p>Výber komponentov, zostavenie PC, BIOS a diagnostika porúch.</p></div>
+<div class="card"><h3>Systém</h3><p>Inštalácia a nastavenie Windows, ovládačov a programov.</p></div>
+<div class="card"><h3>Kabeláž</h3><p>Krimpovanie káblov, zásuvky, patch panely, meranie a testovanie.</p></div>
+<div class="card"><h3>Siete</h3><p>Návrh siete, router, switch, Wi-Fi, IP adresy a zabezpečenie.</p></div>
+</div></section>
+
+<section class="sl"><div class="tag">Odborný výcvik</div><h2>Veľa robíš rukami</h2>
+<p class="lead">Na praxi pracuješ so skutočným náradím a zariadeniami, ktoré nájdeš v každej firme.</p>
+<div class="grid g3" style="margin-top:30px">
+<div class="card"><h3>Náradie</h3><ul><li>krimpovacie kliešte</li><li>narážacie kliešte</li><li>tester káblov a optiky</li></ul></div>
+<div class="card"><h3>Zariadenia</h3><ul><li>router a switch</li><li>patch panel a rack</li><li>prístupové body Wi-Fi</li></ul></div>
+<div class="card"><h3>Úlohy</h3><ul><li>zapojiť a otestovať kábel</li><li>postaviť sieť pre zákazníka</li><li>nájsť a opraviť poruchu</li></ul></div>
+</div></section>
+
+<section class="sl"><div class="tag">Štyri roky štúdia</div><h2>Ako to ide po rokoch</h2>
+<div class="grid g4">
+<div class="card"><div class="n">1. ROČNÍK</div><h3>Základy</h3><p>Bezpečnosť práce, hardvér počítača, číselné sústavy a logika.</p></div>
+<div class="card"><div class="n">2. ROČNÍK</div><h3>Počítač</h3><p>Hardvér a montáž PC, operačné systémy, logické obvody.</p></div>
+<div class="card"><div class="n">3. ROČNÍK</div><h3>Sieť</h3><p>Periférie, kabeláž, aktívne prvky siete, návrh a servis sietí.</p></div>
+<div class="card"><div class="n">4. ROČNÍK</div><h3>Správa</h3><p>Správa a zabezpečenie sietí, ročníková práca a maturita.</p></div>
+</div></section>
+
+<section class="sl"><div class="tag">Uplatnenie absolventa</div><h2>Kde budeš pracovať</h2>
+<div class="grid g2">
+<div class="card"><h3>Servisný technik</h3><p>Skladanie, inštalácia, údržba a oprava výpočtovej techniky.</p></div>
+<div class="card"><h3>Sieťový technik</h3><p>Stavba, údržba a servis počítačových sietí, nastavenie sieťových prvkov.</p></div>
+<div class="card"><h3>Administrátor sietí</h3><p>Návrh, zabezpečenie a riešenie problémov v sieti.</p></div>
+<div class="card"><h3>Vysoká škola</h3><p>Po maturite môžeš pokračovať v štúdiu informatiky.</p></div>
+</div></section>
+
+<section class="sl"><div class="tag">Príď sa pozrieť</div><h2>Vyskúšaj si to u nás</h2>
+<p class="lead">Na stole máme náradie, kábel a tester. Zakrimpuj si vlastný kábel alebo si na obrazovke postav sieť a oprav poruchu.</p>
+<div style="margin-top:40px"><a href="siet.html" style="display:inline-block;background:#ff7a2f;color:#fff;font:700 28px inherit;padding:20px 36px;border-radius:12px;text-decoration:none">Postav si sieť</a></div></section>
+</main>
+<footer id="dots"><div class="nav"><button id="pv">Späť</button><button id="pa">Pauza</button><button id="nx">Ďalej</button></div></footer>
+<script>
+const S=[...document.querySelectorAll(".sl")],D=document.getElementById("dots");let i=0,run=true,tm;
+S.forEach((s,k)=>{const b=document.createElement("button");b.onclick=()=>go(k);D.insertBefore(b,D.lastElementChild)});
+const B=[...D.querySelectorAll(":scope>button")];
+function go(k){i=(k+S.length)%S.length;S.forEach((s,j)=>s.classList.toggle("on",j===i));B.forEach((b,j)=>b.classList.toggle("on",j===i));clearTimeout(tm);if(run)tm=setTimeout(()=>go(i+1),9000)}
+document.getElementById("nx").onclick=()=>go(i+1);document.getElementById("pv").onclick=()=>go(i-1);
+document.getElementById("pa").onclick=e=>{run=!run;e.target.textContent=run?"Pauza":"Spustiť";go(i)};
+document.onkeydown=e=>{if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1)};
+go(0);
+</script></body></html>
