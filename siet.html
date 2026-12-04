@@ -10,7 +10,7 @@ header h1{margin:0;font-size:24px;flex:1}header h1 span{color:#ff7a2f}
 .modes button,.act button{font:600 16px inherit;padding:10px 16px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
 .modes button.on{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
 .scen{display:flex;gap:8px;align-items:center;padding:10px 24px;background:#11161d;border-bottom:1px solid #30363d;flex-wrap:wrap}.scen span{color:#8b949e;font-weight:600;margin-right:4px}.scen button{font:600 15px inherit;padding:8px 14px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}.scen button.act{background:#da3633;border-color:#da3633}.scen .okb{background:#238636;border-color:#238636;margin-left:auto}
-.shield{font-size:40px}
+.shield{font:700 18px Consolas,monospace}
 main{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
 svg{width:100%;height:100%;display:block}
 aside{background:#161b22;border-left:1px solid #30363d;padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto}
@@ -36,8 +36,8 @@ aside h2{margin:0;font-size:22px}aside p{margin:0;line-height:1.5;color:#c9d1d9;
 .pkt{filter:drop-shadow(0 0 6px currentColor)}
 </style></head><body>
 <header><h1>Postav si <span>počítačovú sieť</span></h1>
-<div class="modes"><button id="bDemo" style="background:#238636;border-color:#238636;color:#fff">▶ Spusti ukážku</button><button id="bOut" style="background:#da3633;border-color:#da3633;color:#fff">⚡ Výpadok internetu</button><button data-m="build" class="on">1. Zapoj sieť</button><button data-m="send">2. Pošli dáta</button><button data-m="fix">3. Oprav poruchu</button></div></header>
-<div class="scen"><span>Scenáre:</span><button data-s="sw">🔀 Pokazený switch</button><button data-s="ap">📶 Vypadla Wi-Fi</button><button data-s="pr">✂️ Odrezaný kábel k tlačiarni</button><button data-s="flood">🎬 Preťaženie siete</button><button data-s="hack">🛡️ Útok z internetu</button><button data-s="ok" class="okb">✓ Všetko opraviť</button></div>
+<div class="modes"><button id="bDemo" style="background:#238636;border-color:#238636;color:#fff">Spusti ukážku</button><button id="bOut" style="background:#da3633;border-color:#da3633;color:#fff">Výpadok internetu</button><button data-m="build" class="on">1. Zapoj sieť</button><button data-m="send">2. Pošli dáta</button><button data-m="fix">3. Oprav poruchu</button></div></header>
+<div class="scen"><span>Scenáre:</span><button data-s="sw">Pokazený switch</button><button data-s="ap">Vypadla Wi-Fi</button><button data-s="pr">Odrezaný kábel k tlačiarni</button><button data-s="flood">Preťaženie siete</button><button data-s="hack">Útok z internetu</button><button data-s="ok" class="okb">Všetko opraviť</button></div>
 <main><svg id="sv" viewBox="0 0 1000 700"></svg>
 <aside><h2 id="ti"></h2><p id="tx"></p><div class="act" id="act"></div>
 <div class="stat"><div><b id="sPk">0</b><span>poslaných paketov</span></div><div><b id="sOn">0</b><span>pripojených zariadení</span></div></div>
@@ -80,25 +80,25 @@ function fly(seq,color,cb){let i=0;const d=el("circle",{r:9,fill:color,class:"pk
   const len=c.getTotalLength();let t0=null;const an=ts=>{t0=t0||ts;let f=Math.min((ts-t0)/450,1);const pt=c.getPointAtLength(up?f*len:(1-f)*len);d.setAttribute("cx",pt.x);d.setAttribute("cy",pt.y);
    if(f<1)requestAnimationFrame(an);else{i++;step()}};requestAnimationFrame(an)};step()}
 function nodeClick(k){
- if(mode==="build"){if(ST[k]||!L[k])return;if(!on(L[k])){lg(`<i>✗ ${N[k].n}: najprv zapoj ${N[L[k]].n}</i>`);return}
+ if(mode==="build"){if(ST[k]||!L[k])return;if(!on(L[k])){lg(`<i>${N[k].n}: najprv zapoj ${N[L[k]].n}</i>`);return}
   ST[k]=1;upd();const ip="192.168.1."+(ipN++);
   fly([k,...path(k).slice(1,3)],"#58a6ff",()=>fly([...path(k).slice(0,3)].reverse(),"#3fb950",()=>{if(k!=="ap"){N[k].ip=ip;N[k].ipEl.textContent=ip}pk+=2;upd();
-   lg(`<b>✓ ${N[k].n} – ${N[k].wifi?"pripojené cez Wi-Fi":"zapojené káblom"}</b>${k!=="ap"?`\n  DHCP pridelil IP ${ip}`:""}`)}));
+   lg(`<b>${N[k].n} – ${N[k].wifi?"pripojené cez Wi-Fi":"zapojené káblom"}</b>${k!=="ap"?`\n  DHCP pridelil IP ${ip}`:""}`)}));
   lg(`<u>→ ${N[k].n} žiada o IP adresu (DHCP)…</u>`)}
- else if(mode==="send"){if(!on(k)||k==="sw"){lg(`<i>✗ ${N[k].n} nie je v sieti</i>`);return}
+ else if(mode==="send"){if(!on(k)||k==="sw"){lg(`<i>${N[k].n} nie je v sieti</i>`);return}
   if(!sel){sel=k;upd();lg(`<u>Odosielateľ: ${N[k].n}. Klikni na príjemcu.</u>`);return}
   if(sel===k){sel=null;upd();return}const a=sel,b=k;sel=null;upd();const r=route(a,b);
   lg(`<u>→ ${N[a].n} posiela dáta pre ${N[b].n}</u>\n  cesta: ${r.map(x=>N[x].n).join(" → ")}`);
-  fly(r,"#ff7a2f",()=>{pk++;upd();fly([...r].reverse(),"#3fb950",()=>{pk++;upd();lg(`<b>✓ ${N[b].n} odpovedal (${r.length-1} skokov)</b>`)})})}
+  fly(r,"#ff7a2f",()=>{pk++;upd();fly([...r].reverse(),"#3fb950",()=>{pk++;upd();lg(`<b>${N[b].n} odpovedal (${r.length-1} skokov)</b>`)})})}
 }
 function cabClick(k){if(mode!=="fix"||!ST[k])return;const c=cab[k];c.classList.add("test");
  lg(`<u>Tester: kábel ${N[k].n} – ${N[L[k]].n}…</u>`);
- setTimeout(()=>{c.classList.remove("test");if(BAD[k]){delete BAD[k];upd();lg(`<b>✓ Porucha nájdená! Kábel bol prerušený, vymenený za nový.</b>`);fly([k,...path(k).slice(1)],"#3fb950")}
+ setTimeout(()=>{c.classList.remove("test");if(BAD[k]){delete BAD[k];upd();lg(`<b>Porucha nájdená! Kábel bol prerušený, vymenený za nový.</b>`);fly([k,...path(k).slice(1)],"#3fb950")}
   else lg(`  kábel je v poriadku (1-1, 2-2 … 8-8)`)},700)}
 const MODES={
  build:["Zapoj sieť","Klikaj na zariadenia a zapoj ich do siete. Každé zariadenie si od routera vypýta IP adresu. Mobil a notebook sa pripájajú cez Wi-Fi, ale len keď je zapojený prístupový bod.",[["Zapoj všetko naraz",()=>{const o=["ap","pc1","pc2","pr","cam","tv","ph","nb"];o.forEach((k,i)=>setTimeout(()=>nodeClick(k),i*500))}],["Odpoj všetko",()=>{for(const k in L)if(k!=="rt"&&k!=="sw")delete ST[k];for(const k in N)if(!["net","rt"].includes(k)){N[k].ip=k==="ap"?N[k].ip:"";N[k].ipEl.textContent=N[k].ip||""}ipN=10;upd();lg("Sieť odpojená")}]]],
- send:["Pošli dáta","Klikni na zariadenie, ktoré posiela, a potom na to, ktoré má prijať. Uvidíš, ako idú dáta cez switch a router. Skús poslať niečo aj na Internet.",[["Mobil pozerá YouTube",()=>{if(!on("ph"))return lg("<i>✗ Mobil nie je pripojený</i>");sel="ph";nodeClick("net")}],["Počítač 1 tlačí",()=>{if(!on("pc1")||!on("pr"))return lg("<i>✗ Zapoj počítač 1 aj tlačiareň</i>");sel="pc1";nodeClick("pr")}],["Kamera posiela video",()=>{if(!on("cam")||!on("pc2"))return lg("<i>✗ Zapoj kameru aj počítač 2</i>");sel="cam";nodeClick("pc2")}]]],
- fix:["Oprav poruchu","Niekde v sieti je prerušený kábel. Zariadenia za ním sú červené. Klikaj na káble a testerom nájdi ten pokazený.",[["Spôsob novú poruchu",()=>{const c=Object.keys(L).filter(k=>ST[k]&&!N[k].wifi&&k!=="rt"&&!BAD[k]);if(!c.length)return lg("<i>Najprv zapoj zariadenia v kroku 1</i>");const k=c[Math.floor(Math.random()*c.length)];BAD[k]=1;upd();lg("<i>⚠ Niektorým zariadeniam vypadla sieť! Nájdi pokazený kábel.</i>")}]]]};
+ send:["Pošli dáta","Klikni na zariadenie, ktoré posiela, a potom na to, ktoré má prijať. Uvidíš, ako idú dáta cez switch a router. Skús poslať niečo aj na Internet.",[["Mobil pozerá YouTube",()=>{if(!on("ph"))return lg("<i>Mobil nie je pripojený</i>");sel="ph";nodeClick("net")}],["Počítač 1 tlačí",()=>{if(!on("pc1")||!on("pr"))return lg("<i>Zapoj počítač 1 aj tlačiareň</i>");sel="pc1";nodeClick("pr")}],["Kamera posiela video",()=>{if(!on("cam")||!on("pc2"))return lg("<i>Zapoj kameru aj počítač 2</i>");sel="cam";nodeClick("pc2")}]]],
+ fix:["Oprav poruchu","Niekde v sieti je prerušený kábel. Zariadenia za ním sú červené. Klikaj na káble a testerom nájdi ten pokazený.",[["Spôsob novú poruchu",()=>{const c=Object.keys(L).filter(k=>ST[k]&&!N[k].wifi&&k!=="rt"&&!BAD[k]);if(!c.length)return lg("<i>Najprv zapoj zariadenia v kroku 1</i>");const k=c[Math.floor(Math.random()*c.length)];BAD[k]=1;upd();lg("<i>Niektorým zariadeniam vypadla sieť! Nájdi pokazený kábel.</i>")}]]]};
 function setMode(m){mode=m;sel=null;document.querySelectorAll(".modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
  const[t,x,a]=MODES[m];document.getElementById("ti").textContent=t;document.getElementById("tx").textContent=x;
  const ac=document.getElementById("act");ac.innerHTML="";a.forEach(([l,f],i)=>{const b=document.createElement("button");b.textContent=l;if(!i)b.className="pri";b.onclick=f;ac.appendChild(b)});
@@ -108,25 +108,25 @@ let demo=null;
 function connectAll(){for(const k in L)ST[k]=1;for(const k in N)if(!["net","rt","sw","ap"].includes(k)&&!N[k].ip){N[k].ip="192.168.1."+(ipN++);N[k].ipEl.textContent=N[k].ip}upd()}
 function tick(){const dev=Object.keys(N).filter(k=>!["net","rt","sw","ap"].includes(k)&&ST[k]);if(!dev.length)return;
  const a=dev[Math.floor(Math.random()*dev.length)];
- if(!on(a)){const p=path(a);const stop=p.findIndex(k=>!on(k)&&BAD[k]);const seq=p.slice(0,Math.max(stop,1)+1);const msg=BAD.rt?"internet nedostupný":"sieť nedostupná";fly(seq,"#f85149",()=>{lg(`<i>✗ ${N[a].n}: ${msg}</i>`)});return}
+ if(!on(a)){const p=path(a);const stop=p.findIndex(k=>!on(k)&&BAD[k]);const seq=p.slice(0,Math.max(stop,1)+1);const msg=BAD.rt?"internet nedostupný":"sieť nedostupná";fly(seq,"#f85149",()=>{lg(`<i>${N[a].n}: ${msg}</i>`)});return}
  const others=dev.filter(k=>k!==a&&on(k));const b=Math.random()<.55||!others.length?"net":others[Math.floor(Math.random()*others.length)];
  const r=route(a,b);fly(r,b==="net"?"#58a6ff":"#ff7a2f",()=>{pk++;upd();fly([...r].reverse(),"#3fb950",()=>{pk++;upd()})})}
-document.getElementById("bDemo").onclick=()=>{connectAll();if(demo){clearInterval(demo);demo=null;document.getElementById("bDemo").textContent="▶ Spusti ukážku";lg("Ukážka zastavená");return}
- demo=setInterval(tick,450);document.getElementById("bDemo").textContent="⏸ Zastav ukážku";lg("<b>▶ Celá sieť je zapojená, dáta prúdia.</b>\n  modré = internet, oranžové = v sieti, zelené = odpoveď")};
+document.getElementById("bDemo").onclick=()=>{connectAll();if(demo){clearInterval(demo);demo=null;document.getElementById("bDemo").textContent="Spusti ukážku";lg("Ukážka zastavená");return}
+ demo=setInterval(tick,450);document.getElementById("bDemo").textContent="Zastav ukážku";lg("<b>Celá sieť je zapojená, dáta prúdia.</b>\n  modré = internet, oranžové = v sieti, zelené = odpoveď")};
 document.getElementById("bOut").onclick=()=>{const b=document.getElementById("bOut");
- if(BAD.rt){delete BAD.rt;upd();b.textContent="⚡ Výpadok internetu";lg("<b>✓ Internet je späť, všetko znova funguje.</b>")}
- else{connectAll();BAD.rt=1;upd();b.textContent="🔧 Obnoviť internet";lg("<i>⚡ Výpadok! Kábel od poskytovateľa je prerušený.\n  Router nemá spojenie → nefunguje nič.</i>")}};
+ if(BAD.rt){delete BAD.rt;upd();b.textContent="Výpadok internetu";lg("<b>Internet je späť, všetko znova funguje.</b>")}
+ else{connectAll();BAD.rt=1;upd();b.textContent="Obnoviť internet";lg("<i>Výpadok! Kábel od poskytovateľa je prerušený.\n  Router nemá spojenie → nefunguje nič.</i>")}};
 const SC={sw:["Switch sa pokazil. Všetky zariadenia zapojené cez switch aj Wi-Fi sú odpojené, funguje len router."],
  ap:["Prístupový bod vypadol. Mobil a notebook nemajú sieť, zariadenia na kábli fungujú ďalej."],
  pr:["Niekto prešiel stoličkou cez kábel k tlačiarni. Netlačí sa, ostatné funguje."]};
 function scBtn(s){return document.querySelector(`.scen [data-s="${s}"]`)}
 document.querySelectorAll(".scen button").forEach(b=>b.onclick=()=>{const s=b.dataset.s;connectAll();
- if(SC[s]){if(BAD[s]){delete BAD[s];b.classList.remove("act");lg(`<b>✓ ${N[s].n} opravený, funguje.</b>`)}else{BAD[s]=1;b.classList.add("act");lg(`<i>⚠ ${SC[s][0]}</i>`)}upd();return}
- if(s==="ok"){for(const k in BAD)delete BAD[k];document.querySelectorAll(".scen button").forEach(x=>x.classList.remove("act"));document.getElementById("bOut").textContent="⚡ Výpadok internetu";upd();lg("<b>✓ Všetko opravené, sieť beží.</b>");return}
- if(s==="flood"){if(!on("tv"))return lg("<i>✗ Televízor nie je v sieti</i>");lg("<u>🎬 Televízor pustil film v 4K. Sieť je zahltená, ostatné zariadenia čakajú.</u>");
-  nd.sw.classList.add("bad");for(let i=0;i<40;i++)setTimeout(()=>fly(route("tv","net"),"#d29922",()=>{pk++;upd()}),i*70);setTimeout(()=>{nd.sw.classList.remove("bad");lg("<b>✓ Film sa načítal, sieť je znova voľná.</b>")},3600);return}
- if(s==="hack"){if(BAD.rt)return lg("<i>Internet nefunguje, útok sa nedostane ani dnu.</i>");lg("<i>🛡️ Niekto z internetu skúša preniknúť do siete…</i>");
-  for(let i=0;i<8;i++)setTimeout(()=>fly(["net","rt"],"#f85149",()=>{const g=el("text",{x:N.rt.x+80,y:N.rt.y+12,class:"shield"});g.textContent="🛡️";setTimeout(()=>g.remove(),350)}),i*260);
-  setTimeout(()=>lg("<b>✓ Firewall v routeri zablokoval 8 pokusov o útok. Zariadenia v sieti sú v bezpečí.</b>"),2600)}});
+ if(SC[s]){if(BAD[s]){delete BAD[s];b.classList.remove("act");lg(`<b>${N[s].n} opravený, funguje.</b>`)}else{BAD[s]=1;b.classList.add("act");lg(`<i>${SC[s][0]}</i>`)}upd();return}
+ if(s==="ok"){for(const k in BAD)delete BAD[k];document.querySelectorAll(".scen button").forEach(x=>x.classList.remove("act"));document.getElementById("bOut").textContent="Výpadok internetu";upd();lg("<b>Všetko opravené, sieť beží.</b>");return}
+ if(s==="flood"){if(!on("tv"))return lg("<i>Televízor nie je v sieti</i>");lg("<u>Televízor pustil film v 4K. Sieť je zahltená, ostatné zariadenia čakajú.</u>");
+  nd.sw.classList.add("bad");for(let i=0;i<40;i++)setTimeout(()=>fly(route("tv","net"),"#d29922",()=>{pk++;upd()}),i*70);setTimeout(()=>{nd.sw.classList.remove("bad");lg("<b>Film sa načítal, sieť je znova voľná.</b>")},3600);return}
+ if(s==="hack"){if(BAD.rt)return lg("<i>Internet nefunguje, útok sa nedostane ani dnu.</i>");lg("<i>Niekto z internetu skúša preniknúť do siete…</i>");
+  for(let i=0;i<8;i++)setTimeout(()=>fly(["net","rt"],"#f85149",()=>{const g=el("text",{x:N.rt.x+80,y:N.rt.y+12,class:"shield",fill:"#f85149"});g.textContent="FIREWALL";setTimeout(()=>g.remove(),350)}),i*260);
+  setTimeout(()=>lg("<b>Firewall v routeri zablokoval 8 pokusov o útok. Zariadenia v sieti sú v bezpečí.</b>"),2600)}});
 draw();setMode("build");lg("Internet, router a switch sú pripravené. Zapoj ostatné zariadenia.");
 </script></body></html>
