@@ -1435,6 +1435,38 @@ function renderNC(){const N=SV.nc,root=$("#netcfg");if(!N||!root)return;const o=
  root.querySelectorAll("select").forEach(x=>x.onchange=()=>{s[x.dataset.c]=x.value;log("Návrh siete",o.short,NC_CAT[x.dataset.c].n+": "+(x.value?ncItem(x.dataset.c,x.value).n:"nič"));save();renderNC()});
  const go=$("#ncGo");if(go)go.onclick=()=>{const e=ncCheck(o,s);N.tries[o.id]=(N.tries[o.id]||0)+1;N.last[o.id]=e;if(!e.length)N.ok[o.id]=true;log("Návrh siete",o.short,e.length?e.join(" "):"odovzdaná, "+ncPrice(o,s)+" €",!e.length);save();renderNC();upd()}}
 const ncStat=()=>{const N=SV.nc;const k=N?N.o.filter(id=>N.ok[id]).length:0;return{ok:k,done:k}};
+const NET_Q2=[
+ {s:"Maska /25",t:"Koľko zariadení pripojíš do siete s maskou 255.255.255.128 (/25)?",o:["126","128","254","64"],a:0,e:"/25 má 128 adries, mínus adresa siete a broadcast, teda 126 zariadení."},
+ {s:"Broadcast adresa",t:"Aká je broadcastová adresa siete 192.168.1.0/24?",o:["192.168.1.255","192.168.1.0","192.168.1.1","192.168.255.255"],a:0,e:"Broadcast je posledná adresa siete, pri /24 je to .255."},
+ {s:"Adresa siete",t:"Do ktorej siete patrí adresa 10.0.5.130 s maskou /26?",o:["10.0.5.128","10.0.5.0","10.0.5.64","10.0.5.192"],a:0,e:"/26 delí posledný oktet po 64: 0, 64, 128, 192. Adresa 130 patrí do siete 10.0.5.128."},
+ {s:"Dĺžka MAC",t:"Koľko bitov má MAC adresa?",o:["48 bitov","32 bitov, ako IPv4 adresa","128 bitov, ako IPv6 adresa","64 bitov rozdelených na dve časti"],a:0,e:"MAC adresa má 48 bitov, zapisuje sa ako 6 dvojíc hexadecimálnych číslic."},
+ {s:"IPv6",t:"Koľko bitov má adresa IPv6?",o:["128","32","48","1024"],a:0,e:"IPv6 má 128 bitov, IPv4 má 32 bitov."},
+ {s:"Loopback",t:"Ktorá adresa vždy označuje vlastný počítač (loopback)?",o:["127.0.0.1","192.168.0.1","0.0.0.0","255.255.255.255"],a:0,e:"127.0.0.1 je loopback. Ping na ňu overí, že funguje sieťový softvér v počítači."},
+ {s:"Vrstva switcha",t:"Na ktorej vrstve modelu OSI pracuje bežný switch?",o:["2. linková","3. sieťová","1. fyzická","4. transportná"],a:0,e:"Switch pracuje s MAC adresami na 2. linkovej vrstve. Router pracuje s IP na 3. vrstve."},
+ {s:"Vrstva routera",t:"Na ktorej vrstve modelu OSI pracuje router?",o:["3. sieťová","2. linková","7. aplikačná","1. fyzická"],a:0,e:"Router smeruje podľa IP adries, teda na 3. sieťovej vrstve."},
+ {s:"PoE 802.3af",t:"Aký najväčší výkon dodá port so štandardom PoE 802.3af?",o:["15,4 W","30 W ako PoE+ (802.3at)","60 W ako PoE++ (802.3bt)","5 W ako port USB 2.0"],a:0,e:"802.3af dodá 15,4 W, 802.3at (PoE+) 30 W a 802.3bt až 60 až 90 W."},
+ {s:"Wi-Fi 6",t:"Ktorý štandard sa označuje ako Wi-Fi 6?",o:["802.11ax","802.11ac","802.11n","802.11g"],a:0,e:"Wi-Fi 6 je 802.11ax, Wi-Fi 5 je 802.11ac a Wi-Fi 4 je 802.11n."},
+ {s:"2,4 a 5 GHz",t:"Aký je rozdiel medzi pásmom 2,4 GHz a 5 GHz?",o:["2,4 GHz má väčší dosah, 5 GHz vyššiu rýchlosť","5 GHz má väčší dosah aj lepší prechod stenami","Obe pásma majú rovnaký dosah aj rovnakú rýchlosť","2,4 GHz sa používa len na Bluetooth zariadenia"],a:0,e:"Nižšia frekvencia lepšie prechádza stenami, vyššia má viac kanálov a vyššiu rýchlosť."},
+ {s:"SSID",t:"Čo je SSID?",o:["Názov siete Wi-Fi","Heslo k sieti Wi-Fi","Adresa prístupového bodu","Číslo kanála Wi-Fi siete"],a:0,e:"SSID je meno siete, ktoré vidíš v zozname dostupných Wi-Fi sietí."},
+ {s:"Zabezpečenie Wi-Fi",t:"Ktoré zabezpečenie Wi-Fi je dnes najbezpečnejšie?",o:["WPA3","WEP","WPA","Otvorená sieť so skrytým SSID"],a:0,e:"WPA3 je najnovšie. WEP a WPA sa dajú prelomiť a skryté SSID nič nezabezpečí."},
+ {s:"Trunk port",t:"Na čo slúži trunk port na switchi?",o:["Prenáša viac VLAN jedným káblom","Napája zariadenia cez PoE","Spája switch priamo s internetom","Zrýchľuje port na 10 Gb/s"],a:0,e:"Trunk prenáša rámce viacerých VLAN označené tagom, napríklad medzi dvoma switchmi."},
+ {s:"Access port",t:"Čo je access port na switchi?",o:["Port v jednej VLAN pre koncové zariadenie","Port, cez ktorý sa správca prihlasuje do switcha","Port, ktorý prenáša všetky VLAN naraz","Port určený len pre optický modul SFP"],a:0,e:"Access port patrí do jednej VLAN a pripája sa doň počítač, tlačiareň a podobne."},
+ {s:"STP",t:"Na čo slúži protokol STP?",o:["Bráni slučkám v sieti","Prideľuje zariadeniam IP adresy","Šifruje dáta v sieti","Prekladá mená na IP"],a:0,e:"Spanning Tree vypne nadbytočné cesty, aby sa v sieti nevytvorila slučka."},
+ {s:"NAT",t:"Čo robí NAT v routeri?",o:["Prekladá súkromné adresy na verejnú","Prideľuje počítačom súkromné adresy","Prekladá mená stránok na IP adresy","Rozdeľuje switch na viac sietí VLAN"],a:0,e:"NAT umožní, aby celá domáca sieť išla do internetu cez jednu verejnú IP adresu."},
+ {s:"Príkaz tracert",t:"Čo ukáže príkaz tracert?",o:["Cez ktoré routery ide paket k cieľu","IP adresu a masku vlastného počítača","Zoznam zariadení pripojených na switch","Rýchlosť sťahovania z internetu"],a:0,e:"tracert vypíše jednotlivé skoky (routery) na ceste k cieľu a čas odozvy každého z nich."},
+ {s:"Port SSH",t:"Ktorý port používa SSH na vzdialenú správu zariadení?",o:["22","80","443","3389"],a:0,e:"SSH používa port 22. 3389 je vzdialená plocha Windows (RDP)."},
+ {s:"Port DNS",t:"Ktorý port používa služba DNS?",o:["53","25","110","8080"],a:0,e:"DNS používa port 53. 25 je SMTP (pošta) a 110 je POP3."},
+ {s:"Farba OM3",t:"Akú farbu plášťa má zvyčajne multimode kábel OM3?",o:["Tyrkysovú (aqua)","Žltú","Oranžovú pre singlemode","Fialovú pre Cat6a"],a:0,e:"OM3 a OM4 sú tyrkysové, singlemode je žltý a staršie multimode OM1/OM2 sú oranžové."},
+ {s:"Farba singlemode",t:"Akú farbu plášťa má zvyčajne singlemode optický kábel?",o:["Žltú","Tyrkysovú","Oranžovú","Sivú"],a:0,e:"Singlemode (OS1, OS2) má žltý plášť."},
+ {s:"Auto-MDIX",t:"Čo robí funkcia Auto-MDIX na porte switcha?",o:["Sama rozpozná priamy aj krížený kábel","Sama zvolí rýchlosť 10, 100 alebo 1000 Mb/s","Sama pridelí portu správnu VLAN","Sama zapne napájanie PoE pre kameru"],a:0,e:"Vďaka Auto-MDIX funguje priamy aj krížený kábel, port si páry prehodí sám."},
+ {s:"Full-duplex",t:"Čo znamená full-duplex?",o:["Vysiela a prijíma naraz","Vysiela len jedným smerom","Striedavo vysiela a prijíma","Používa dva káble naraz"],a:0,e:"Pri full-duplexe ide komunikácia oboma smermi súčasne, bez kolízií."}];
+const NC_O2=[
+ {id:"m1",short:"Zubná ambulancia",t:"Ambulancia: 4 počítače, 1 sieťová tlačiareň a röntgen so sieťovým portom. V čakárni chcú Wi-Fi na strope, kde nie je zásuvka. Rack nechcú.",dev:6,ap:1,apPoe:1,cab:[5,6,7],dist:0,pp:0,budget:340},
+ {id:"m2",short:"Penzión",t:"Penzión: na každom zo 4 poschodí jeden prístupový bod na strope bez zásuvky, na recepcii 3 počítače a tlačiareň. Všetkých 8 zásuviek ukončiť v racku na patch paneli.",dev:4,ap:4,apPoe:1,cab:[5,6,7],dist:0,pp:8,budget:900},
+ {id:"m3",short:"Autoservis",t:"Kancelária v autoservise hneď vedľa zváračky a kompresorov, ktoré silno rušia: 5 počítačov a diagnostický prístroj na kábli. Wi-Fi chcú na stôl, zásuvka tam je. Rack nechcú.",dev:6,ap:1,apPoe:0,cab:[7],dist:0,pp:0,budget:330},
+ {id:"m4",short:"Dve učebne",t:"Dve nové učebne: spolu 32 počítačov, 2 projektory a 2 tlačiarne. Kábel minimálne Cat6, všetky zásuvky ukončené v racku. Wi-Fi nechcú.",dev:36,ap:0,cab:[6,7],dist:0,pp:36,budget:990},
+ {id:"m5",short:"Farma",t:"Kancelária farmy: 3 počítače. Stajňa je 400 m ďaleko a má vlastný switch so slotom SFP, treba ju pripojiť. Optický kábel položí zákazník. Rack ani Wi-Fi nechcú.",dev:3,ap:0,cab:[5,6,7],dist:400,pp:0,budget:470},
+ {id:"m6",short:"Parkovisko",t:"Parkovisko: 14 IP kamier (každá 7 W, napájanie cez kábel) a 1 počítač na vrátnici. Rack ani Wi-Fi nechcú.",dev:15,poeDev:98,ap:0,cab:[5,6,7],dist:0,pp:0,budget:310}];
 /* 2.C – hardvér PC na známku */
 const HW_CLASSES=["2.C"];
 const HW_Q=[
@@ -1771,7 +1803,7 @@ if(saved&&saved.profile&&TEL_CLASSES.includes(saved.profile.trieda)&&!(saved.pic
 if(saved&&saved.profile&&LOG_CLASSES.includes(saved.profile.trieda)&&!saved.pick.log)saved=null;
 if(saved&&saved.profile&&saved.profile.trieda==="2.G"&&(saved.pick.tel||saved.pick.lvl!=="ľahká"))saved=null;
 if(saved&&saved.profile&&HW_CLASSES.includes(saved.profile.trieda)&&!saved.pick.hw)saved=null;
-if(saved&&saved.profile&&PER_CLASSES.includes(saved.profile.trieda)&&!(saved.pick.per&&saved.pick.net))saved=null;
+if(saved&&saved.profile&&PER_CLASSES.includes(saved.profile.trieda)&&!(saved.pick.per&&saved.pick.v===5))saved=null;
 if(saved&&saved.sent){try{localStorage.removeItem(SKEY)}catch(e){}saved=null}
 if(saved&&saved.profile&&saved.profile.meno){
   Object.assign(profile,saved.profile);T0=saved.T0;LOG.push(...saved.LOG);
@@ -1785,7 +1817,7 @@ if(saved&&saved.profile&&saved.profile.meno){
 const pickN=(a,n,ok)=>shuffle(a.map((_,i)=>i).filter(i=>!ok||ok(a[i]))).slice(0,n).sort((x,y)=>x-y);
 function makePick(trieda){
   if(HW_CLASSES.includes(trieda))return{lvl:"hardvér",per:true,hw:true,v:3,o:pickN(ORDERS_ALL,ORDERS_PICK,x=>+x.id.slice(1)<=8),b:[...pickN(HWP,12,(x,i)=>HW_Q.includes(x)),...pickN(HWP,3,x=>!HW_Q.includes(x))],d:[...pickN(KAB_D,4,x=>!!x.pc),...pickN(KAB_D,3,x=>!!x.ch&&!x.pc&&!NET_CASE.includes(x.s))]};
-  if(PER_CLASSES.includes(trieda))return{lvl:"siete",per:true,net:true,v:4,o:[],b:pickN(NET_Q,12),d:[...pickN(NETP,3,x=>KAB_D.includes(x)&&!x.ch),...pickN(NETP,2,x=>NET_CASE.includes(x.s)),...pickN(NETP,5,x=>NET_D.includes(x)&&!!x.ch),...pickN(NETP,3,x=>NET_D.includes(x)&&!x.ch)],rj:Math.random()<.5?"priamy":"krížený"};
+  if(PER_CLASSES.includes(trieda))return{lvl:"siete",per:true,net:true,v:5,o:[],b:pickN(NET_Q2,12),d:[...pickN(NETP,3,x=>KAB_D.includes(x)&&!x.ch),...pickN(NETP,2,x=>NET_CASE.includes(x.s)),...pickN(NETP,5,x=>NET_D.includes(x)&&!!x.ch),...pickN(NETP,3,x=>NET_D.includes(x)&&!x.ch)],rj:Math.random()<.5?"priamy":"krížený"};
   if(LOG_CLASSES.includes(trieda))return{lvl:"logika",log:true,o:[],b:pickN(LOG_Q,10),d:pickN(LOG_D,8)};
   if(TEL_CLASSES.includes(trieda))return{lvl:"telekom3",tel:true,t2:true,v:3,o:[],b:pickN(T3_Q,14,x=>!x.k),d:pickN(T3_D,8)};
   if(false)return{lvl:"telekom",tel:true,o:[],b:[...pickN(TEL_Q,5,x=>!x.k&&!x.x),...pickN(TEL_Q,3,x=>x.k)],d:pickN(TEL_D,8),sv:[1,6,11,16][Math.floor(Math.random()*4)],rj:Math.random()<.5?"priamy":"krížený"};
@@ -1799,7 +1831,7 @@ function applyPick(pk,savedDesks){
   if(!savedDesks||order.length!==STEPS.length){order=shuffle(STEPS.map((_,i)=>i));if(!savedDesks){aNext=0;aErr=0}}
   if(!LGM&&!TEL&&pk.lvl==="ľahká"&&!SV.lg)SV={...SV,lg:lgInit(true)};
   if(PERM&&pk.hw){ORDERS=PICK.o.map(i=>ORDERS_ALL[i]);BIOS=PICK.b.map(i=>HWP[i]);DIAG=PICK.d.map(i=>KAB_D[i]);ORDERS.forEach(o=>{if(!builds[o.id])builds[o.id]={storage:[]}});if(!ORDERS.some(o=>o.id===cur))cur=ORDERS[0].id}
-  else if(PERM){ORDERS=[];BIOS=PICK.b.map(i=>(pk.net?NET_Q:PER_Q)[i]);DIAG=pk.net?[]:PICK.d.map(i=>KAB_D[i]);if(pk.net&&!SV.nc)SV={...SV,nc:ncInit()};if(!SV.rj)SV={...SV,rj:rjInit(pk.rj||"priamy")}}
+  else if(PERM){ORDERS=[];BIOS=PICK.b.map(i=>(pk.net?(pk.v===5?NET_Q2:NET_Q):PER_Q)[i]);DIAG=pk.net?[]:PICK.d.map(i=>KAB_D[i]);if(pk.v===5&&NC_O[0].id!=="m1")NC_O.splice(0,NC_O.length,...NC_O2);if(pk.net&&!SV.nc)SV={...SV,nc:ncInit()};if(!SV.rj)SV={...SV,rj:rjInit(pk.rj||"priamy")}}
   else if(LGM){ORDERS=[];BIOS=PICK.b.map(i=>LOG_Q[i]);DIAG=PICK.d.map(i=>LOG_D[i]);if(!savedDesks||!SV.lg)SV={...SV,lg:lgInit()}}
   else if(TEL&&pk.t2){ORDERS=[];const v3=pk.v===3;BIOS=PICK.b.map(i=>(v3?T3_Q:T2_Q)[i]);DIAG=PICK.d.map(i=>(v3?T3_D:T2_D)[i]);if(v3&&!SV.lg)SV={...SV,lg:lgInit(true)};if(!SV.mt)SV={...SV,mt:mtInit()}}
   else if(TEL){ORDERS=[];BIOS=PICK.b.map(i=>TEL_Q[i]);DIAG=PICK.d.map(i=>TEL_D[i]);if(!savedDesks)SV={start:pk.sv||1,sel:{},ok:false,tries:0};if(!SV.rj)SV.rj=rjInit(pk.rj||"priamy");if(!SV.vr)SV.vr=vrInit()}
