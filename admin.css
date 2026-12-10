@@ -1,0 +1,77 @@
+/* Správa (admin.html) */
+.adm {
+  display: grid;
+  gap: 18px;
+  max-width: 900px;
+}
+.adm-tag {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bar-muted);
+  border: 1px solid #333941;
+  border-radius: 4px;
+  padding: 1px 7px;
+  margin-left: 4px;
+}
+.adm-login {
+  max-width: 380px;
+  margin: 40px auto;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+.adm-login .lnk {
+  padding: 10px;
+  font-size: 15px;
+}
+.adm-kod {
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+}
+.adm-cur {
+  display: grid;
+  gap: 2px;
+}
+.adm-cur b {
+  font-size: 40px;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+.adm-cur b.off {
+  font-size: 22px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.adm-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.adm-set .fld {
+  flex: 1 1 180px;
+}
+.adm-set .lnk {
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.adm-bh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line2);
+}
+.adm-bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.adm-no {
+  color: var(--muted);
+}
+.who .out[hidden] {
+  display: none;
+}

@@ -3,8 +3,8 @@
 // (Spustiť ako: ja, Prístup: ktokoľvek). Po každej zmene tohto kódu:
 // Nasadiť → Spravovať nasadenia → ceruzka → Verzia: Nová verzia → Nasadiť (URL ostane rovnaká).
 //
-// Kód hodiny: hárok „Nastavenia“, bunka B1. Keď je prázdna, kód sa nekontroluje.
-// Kód môžeš zmeniť pred každou hodinou, žiaci ho zadajú pri prihlásení.
+// Hárok „Nastavenia“: B1 = kód hodiny (prázdne = nekontroluje sa), B2 = heslo do správy (admin.html).
+// Kód sa dá meniť v správe alebo priamo v tabuľke, žiaci ho zadajú pri prihlásení.
 
 const HODIN_STARTY = 12; // za koľko hodín dozadu sa rátajú štarty toho istého žiaka
 
@@ -19,6 +19,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const akcia = d.akcia || "odovzdanie";
+    if (akcia === "admin") return json_(admin_(ss, d));
     const kodOk = kontrolaKodu_(ss, d.kod);
 
     if (akcia === "start") {
@@ -193,10 +194,93 @@ function kontrolaKodu_(ss, kod) {
 
 function nastavenia_(ss) {
   const sh = ss.insertSheet("Nastavenia");
-  sh.getRange("A1:B1").setValues([["Kód hodiny", ""]]);
-  sh.getRange("A2").setValue("Keď je B1 prázdne, kód sa nekontroluje. Zmeň ho pred každou hodinou a povedz ho žiakom.");
-  sh.getRange("A1").setFontWeight("bold");
+  sh.getRange("A1:B2").setValues([
+    ["Kód hodiny", ""],
+    ["Heslo správcu", ""]
+  ]);
+  sh.getRange("A3").setValue(
+    "Keď je B1 prázdne, kód sa nekontroluje. Bez hesla v B2 sa správa (admin.html) nedá otvoriť."
+  );
+  sh.getRange("A1:A2").setFontWeight("bold");
   return sh;
+}
+
+/* ===== správa (admin.html) ===== */
+const ADMIN_POKUSY = 5; // po toľkých zlých heslách sa správa zamkne
+const ADMIN_ZAMOK_S = 15 * 60; // na koľko sekúnd
+
+function admin_(ss, d) {
+  const sh = ss.getSheetByName("Nastavenia") || nastavenia_(ss);
+  const heslo = String(sh.getRange("B2").getValue()).trim();
+  if (!heslo) return { ok: false, chyba: "bez_hesla" };
+  const cache = CacheService.getScriptCache();
+  const zle = Number(cache.get("admin_zle") || 0);
+  if (zle >= ADMIN_POKUSY) return { ok: false, chyba: "zamknute" };
+  if (String(d.heslo || "").trim() !== heslo) {
+    cache.put("admin_zle", String(zle + 1), ADMIN_ZAMOK_S);
+    return { ok: false, chyba: "heslo", zostava: ADMIN_POKUSY - zle - 1 };
+  }
+  cache.remove("admin_zle");
+  if (d.op === "kod") {
+    const kod = String(d.kod || "")
+      .trim()
+      .toUpperCase();
+    if (kod.length > 20) return { ok: false, sprava: "Kód je príliš dlhý." };
+    sh.getRange("B1").setValue(kod);
+  }
+  return { ok: true, kod: String(sh.getRange("B1").getValue()).trim().toUpperCase(), dnes: dnes_(ss) };
+}
+
+// prehľad za dnešok: kto sa prihlásil, kto odoslal a s akou kontrolou
+function dnes_(ss) {
+  const od = new Date();
+  od.setHours(0, 0, 0, 0);
+  const ziaci = {};
+  const kluc = (m, p, t) => norm_(m) + "|" + norm_(p) + "|" + t;
+  const st = ss.getSheetByName("Štarty");
+  if (st && st.getLastRow() > 1)
+    st.getRange(2, 1, st.getLastRow() - 1, 8)
+      .getValues()
+      .forEach(r => {
+        if (new Date(r[0]) < od) return;
+        const k = kluc(r[2], r[3], r[4]);
+        const z = (ziaci[k] = ziaci[k] || {
+          meno: r[2] + " " + r[3],
+          trieda: r[4],
+          start: r[0],
+          starty: 0,
+          zlyKod: 0,
+          odhlasil: 0
+        });
+        if (r[1] !== "štart") z.odhlasil++;
+        else if (r[6] === "áno") z.pokusy = (z.pokusy || []).concat(String(r[7]));
+        else z.zlyKod++;
+      });
+  const od2 = ss.getSheetByName("Odovzdania");
+  if (od2 && od2.getLastRow() > 1) {
+    const n = od2.getLastColumn();
+    const hl = od2.getRange(1, 1, 1, n).getValues()[0];
+    const iK = hl.indexOf("Kontrola");
+    od2
+      .getRange(2, 1, od2.getLastRow() - 1, n)
+      .getValues()
+      .forEach(r => {
+        if (new Date(r[0]) < od) return;
+        const k = kluc(r[1], r[2], r[3]);
+        const z = (ziaci[k] = ziaci[k] || { meno: r[1] + " " + r[2], trieda: r[3], starty: 0, zlyKod: 0, odhlasil: 0 });
+        z.odoslal = r[0];
+        z.kontrola = iK >= 0 ? r[iK] : "";
+      });
+  }
+  return Object.values(ziaci)
+    .map(z => ({
+      ...z,
+      starty: new Set(z.pokusy || []).size,
+      pokusy: undefined,
+      start: z.start ? new Date(z.start).toISOString() : "",
+      odoslal: z.odoslal ? new Date(z.odoslal).toISOString() : ""
+    }))
+    .sort((a, b) => (a.trieda + a.meno).localeCompare(b.trieda + b.meno, "sk"));
 }
 
 function norm_(s) {

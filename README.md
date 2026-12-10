@@ -34,7 +34,12 @@ node tools/otazky.js zbal      # zapíše js/data/otazky.js
 
 1. V tabuľke: Rozšírenia → Apps Script, vlož obsah `google-apps-script.gs`.
 2. Nasadiť → Spravovať nasadenia → ceruzka → Verzia: **Nová verzia** → Nasadiť. URL ostane rovnaká.
-3. Hárok **Nastavenia**, bunka **B1** = kód hodiny. Prázdna bunka = kód sa nekontroluje.
+3. Hárok **Nastavenia**: **B1** = kód hodiny (prázdne = nekontroluje sa), **B2** = heslo do správy.
+
+## Správa
+
+`admin.html` – po zadaní hesla (B2) nastavíš alebo vygeneruješ kód hodiny a vidíš, kto sa dnes prihlásil a odoslal.
+Heslo overuje Google skript. Po 5 zlých pokusoch sa správa na 15 minút zamkne.
 
 Hárky: **Odovzdania** (výsledky, stĺpec Kontrola označí podozrivé odovzdania), **Kroky** (celý záznam práce),
 **Štarty** (každé prihlásenie a odhlásenie bez odoslania).
