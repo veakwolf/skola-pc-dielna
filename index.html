@@ -125,8 +125,9 @@ tr:last-child td{border-bottom:0}
 .list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px}
 .list li{display:grid;grid-template-columns:14px 1fr;gap:7px;line-height:1.35}
 .list li::before{font-family:var(--mono);font-weight:600}
-.list .ok{color:var(--muted)}.list .ok::before{content:"✓";color:var(--ok)}
-.list .bad::before{content:"✕";color:var(--bad)}
+.list .ok{color:var(--muted)}.list .ok::before,.list .bad::before{content:"";width:12px;height:12px;margin-top:3px}
+.list .ok::before{background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.list .bad::before{background:var(--bad);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}
 .list .wait{color:var(--muted)}.list .wait::before{content:"–"}
 .toggle{background:none;border:0;padding:0;font-size:13px;color:var(--muted);text-decoration:underline;margin-top:6px}
 .note{font-size:13.5px;padding:9px 11px;border-radius:4px;background:var(--sunk)}
@@ -777,7 +778,7 @@ function renderBuild(){
     if(c.multi){const l=b.storage.map(id=>get("storage",id));sel=l.length?l.map(x=>`<b>${x.n}</b>`).join("<br>"):"nevybraté";pr=l.length?l.reduce((a,x)=>a+x.p,0)+" €":""}
     else{const x=b[c.k]&&get(c.k,b[c.k]);sel=x?`<b>${x.n}</b>`:"nevybraté";pr=x?x.p+" €":""}
     const has=c.multi?b.storage.length:b[c.k];
-    return `<tr class="${activeCat===c.k?"active":""}"><td><span class="cat">${ico(c.k)}${c.n}</span></td><td class="pick">${sel}</td><td class="pr mono num">${pr}</td><td style="text-align:right">${has&&!c.multi?`<button class="lnk x" data-rm="${c.k}" aria-label="Odobrať">✕</button>`:""}<button class="lnk${has?"":" pri"}" data-c="${c.k}">${has?"Zmeniť":"Vybrať"}</button></td></tr>`;
+    return `<tr class="${activeCat===c.k?"active":""}"><td><span class="cat">${ico(c.k)}${c.n}</span></td><td class="pick">${sel}</td><td class="pr mono num">${pr}</td><td style="text-align:right">${has&&!c.multi?`<button class="lnk x" data-rm="${c.k}" aria-label="Odobrať"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:""}<button class="lnk${has?"":" pri"}" data-c="${c.k}">${has?"Zmeniť":"Vybrať"}</button></td></tr>`;
   }).join("")+"</tbody>";
   $("#build").querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>{activeCat=e.dataset.c;renderCfg();$("#catBox").scrollIntoView({behavior:"smooth",block:"nearest"})});
   $("#build").querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>{if(passed[cur])delete passed[cur];log("Konfigurátor "+ORDERS.find(o=>o.id===cur).no,"odobral",CATS.find(c=>c.k===e.dataset.rm).n+": "+get(e.dataset.rm,builds[cur][e.dataset.rm]).n);delete builds[cur][e.dataset.rm];renderCfg()});
@@ -1235,11 +1236,11 @@ function renderLG(){
   const G=SV.lg;
   $("#lgPr").innerHTML=G.pr.map((p,i)=>`<div class="lgrow ${p.ok?"ok":p.tries?"bad":""}"><span class="lgn">${i+1}.</span><span class="lgt">${LG_TYP[p.typ][0]}</span><b class="mono lgq">${p.q}</b><span>=</span>
     <input class="mono" data-i="${i}" value="${esc(p.inp)}" ${p.ok?"disabled":""} autocomplete="off" spellcheck="false"><button class="lnk" data-c="${i}" ${p.ok?"disabled":""}>Skontrolovať</button>
-    <span class="lgm">${p.ok?"✓ správne":p.tries?`nesprávne (pokus ${p.tries}). Tip: ${LG_TYP[p.typ][1]}`:""}</span></div>`).join("");
+    <span class="lgm">${p.ok?"Správne":p.tries?`nesprávne (pokus ${p.tries}). Tip: ${LG_TYP[p.typ][1]}`:""}</span></div>`).join("");
   $("#lgPr").querySelectorAll("input").forEach(e=>{e.oninput=()=>{G.pr[+e.dataset.i].inp=e.value;save()};e.onkeydown=ev=>{if(ev.key==="Enter")lgCheckPr(+e.dataset.i)}});
   $("#lgPr").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>lgCheckPr(+b.dataset.c));
   $("#lgTb").innerHTML=lgT().map((t,ti)=>{const s=G.tb[ti],R=rows(t.n),names=["A","B","C"].slice(0,t.n);
-    return `<div class="box lgtb ${s.ok?"ok":""}"><div class="bh"><h2 class="mono">${t.id.length<5?"Člen "+t.id:t.id}</h2><span class="hint">${s.ok?"✓ správne":s.tries?"pokusov: "+s.tries:""}</span></div>
+    return `<div class="box lgtb ${s.ok?"ok":""}"><div class="bh"><h2 class="mono">${t.id.length<5?"Člen "+t.id:t.id}</h2><span class="hint">${s.ok?"Správne":s.tries?"pokusov: "+s.tries:""}</span></div>
     <table><thead><tr>${names.map(n=>`<th>${n}</th>`).join("")}<th>Y</th></tr></thead><tbody>${R.map((r,ri)=>`<tr>${r.map(v=>`<td class="mono">${v}</td>`).join("")}<td><button class="lgc mono" data-t="${ti}" data-r="${ri}" ${s.ok?"disabled":""}>${s.cells[ri]===null?"?":s.cells[ri]}</button></td></tr>`).join("")}</tbody></table>
     <div style="padding:8px 12px"><button class="lnk" data-tc="${ti}" ${s.ok?"disabled":""}>Skontrolovať tabuľku</button> <span class="hint" id="lgtm${ti}"></span></div></div>`}).join("");
   $("#lgTb").querySelectorAll(".lgc").forEach(b=>b.onclick=()=>{const s=G.tb[+b.dataset.t],r=+b.dataset.r;s.cells[r]=s.cells[r]===1?0:1;b.textContent=s.cells[r];save()});
@@ -1541,7 +1542,7 @@ function renderMT(){
   const M=SV.mt;
   $("#mt").innerHTML=`<div class="box svrule"><h2>Ako na to</h2><p>Ku každému pojmu vľavo vyber jeho popis. Každý popis sa v jednej skupine použije iba raz. Keď máš skupinu hotovú, klikni na Skontrolovať. Ak sa pomýliš, ukáže sa, koľko máš zle, a môžeš to opraviť.</p></div>`+
   MTS().map((s,si)=>{const st=M[si],descs=s.p.map(x=>x[1]).slice().sort((a,b)=>a.localeCompare(b,"sk"));
-    return `<div class="box mtset ${st.ok?"ok":""}"><div class="bh"><h2>${si+1}. ${s.n}</h2><span class="hint">${st.ok?"✓ správne":st.tries?"pokusov: "+st.tries:""}</span></div>
+    return `<div class="box mtset ${st.ok?"ok":""}"><div class="bh"><h2>${si+1}. ${s.n}</h2><span class="hint">${st.ok?"Správne":st.tries?"pokusov: "+st.tries:""}</span></div>
     <table><tbody>${st.order.map(pi=>`<tr><td class="mtt"><b>${s.p[pi][0]}</b></td><td><select data-s="${si}" data-p="${pi}" ${st.ok?"disabled":""}><option value="">vyber popis</option>${descs.map(d=>`<option ${st.sel[pi]===d?"selected":""}>${d}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>
     <div style="padding:8px 12px"><button class="lnk" data-mc="${si}" ${st.ok?"disabled":""}>Skontrolovať</button> <span class="hint" id="mtm${si}"></span></div></div>`}).join("");
   $("#mt").querySelectorAll("select").forEach(e=>e.onchange=()=>{M[+e.dataset.s].sel[+e.dataset.p]=e.value;save()});
@@ -1719,7 +1720,7 @@ const sc=a=>({ok:a.filter(s=>s.pick!==null&&s.pick===s.ans).length,done:a.filter
 function upd(){
   const n=fullName()?fullName()+", "+profile.trieda:"";
   const pc=Object.keys(passed).length,bs=sc(biosSt),ds=PICK.net?ncStat():sc(diagSt),asmDone=aNext===STEPS.length;
-  $("#c1").textContent=T2M?mtScore()+"/4":(TEL||(PERM&&!PICK.hw))?(SV.rj&&SV.rj.ok?"✓":"–"):pc+"/"+ORDERS.length;$("#c2").textContent=aNext+"/"+STEPS.length;$("#c3").textContent=bs.done+"/"+BIOS.length;$("#c4").textContent=ds.done+"/"+DL();if(TEL&&SV.vr)$("#c6").textContent=(SV.vr.schOk?1:0)+(SV.vr.progOk?1:0)+"/2";
+  $("#c1").textContent=T2M?mtScore()+"/4":(TEL||(PERM&&!PICK.hw))?(SV.rj&&SV.rj.ok?"1/1":"0/1"):pc+"/"+ORDERS.length;$("#c2").textContent=aNext+"/"+STEPS.length;$("#c3").textContent=bs.done+"/"+BIOS.length;$("#c4").textContent=ds.done+"/"+DL();if(TEL&&SV.vr)$("#c6").textContent=(SV.vr.schOk?1:0)+(SV.vr.progOk?1:0)+"/2";
   if(LGM&&SV.lg){const g=lgScore();$("#c1").textContent=(g.pr+g.tb)+"/"+(g.prN+g.tbN)}
   if(!LGM&&(!TEL||T2M)&&SV.lg){const g=lgScore();$("#c7").textContent=(g.pr+g.tb)+"/"+(g.prN+g.tbN)}
   $("#rName").textContent=n||"Meno nevyplnené";

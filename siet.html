@@ -27,7 +27,7 @@ aside h2{margin:0;font-size:22px}aside p{margin:0;line-height:1.5;color:#c9d1d9;
 .node:hover rect.box{stroke:#ff7a2f}
 .node text{fill:#e6edf3;font-size:15px;text-anchor:middle;pointer-events:none}
 .node .ip{fill:#8b949e;font:12px Consolas,monospace}
-.node .ico{font-size:34px}
+.node .ico{fill:none;stroke:#e6edf3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .cab{stroke:#30363d;stroke-width:5;fill:none;stroke-linecap:round;transition:stroke .3s}
 .cab.on{stroke:#3fb950}.cab.bad{stroke:#f85149;stroke-dasharray:10 8}.cab.wifi{stroke-dasharray:4 8;stroke-width:3}
 .cab.test{stroke:#ffd33d}.cab.hit{cursor:pointer}
@@ -43,14 +43,25 @@ aside h2{margin:0;font-size:22px}aside p{margin:0;line-height:1.5;color:#c9d1d9;
 <div class="stat"><div><b id="sPk">0</b><span>poslaných paketov</span></div><div><b id="sOn">0</b><span>pripojených zariadení</span></div></div>
 <div id="log"></div></aside></main>
 <script>
+// Device icons drawn as lines (24x24), instead of emoji.
+const IC={cloud:'<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+ router:'<rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6.5 16.5h.01M10 16.5h.01"/><path d="M17 13V6"/><path d="M14 4a4.5 4.5 0 0 1 6 0"/>',
+ switch:'<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"/>',
+ wifi:'<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/>',
+ desktop:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ laptop:'<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+ printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ camera:'<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+ tv:'<rect x="2" y="7" width="20" height="15" rx="2"/><path d="M17 2l-5 5-5-5"/>',
+ phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>'};
 const N={
- net:{x:500,y:60,ic:"☁️",n:"Internet",ip:"poskytovateľ"},
- rt:{x:500,y:190,ic:"📡",n:"Router",ip:"192.168.1.1"},
- sw:{x:500,y:330,ic:"🔀",n:"Switch",ip:""},
- ap:{x:830,y:330,ic:"📶",n:"Wi-Fi AP",ip:"192.168.1.2"},
- pc1:{x:150,y:520,ic:"🖥️",n:"Počítač 1"},pc2:{x:330,y:600,ic:"💻",n:"Počítač 2"},
- pr:{x:520,y:620,ic:"🖨️",n:"Tlačiareň"},cam:{x:170,y:330,ic:"📹",n:"Kamera"},
- tv:{x:700,y:600,ic:"📺",n:"Televízor"},ph:{x:900,y:520,ic:"📱",n:"Mobil",wifi:1},nb:{x:900,y:160,ic:"💻",n:"Notebook",wifi:1}};
+ net:{x:500,y:60,ic:"cloud",n:"Internet",ip:"poskytovateľ"},
+ rt:{x:500,y:190,ic:"router",n:"Router",ip:"192.168.1.1"},
+ sw:{x:500,y:330,ic:"switch",n:"Switch",ip:""},
+ ap:{x:830,y:330,ic:"wifi",n:"Wi-Fi AP",ip:"192.168.1.2"},
+ pc1:{x:150,y:520,ic:"desktop",n:"Počítač 1"},pc2:{x:330,y:600,ic:"laptop",n:"Počítač 2"},
+ pr:{x:520,y:620,ic:"printer",n:"Tlačiareň"},cam:{x:170,y:330,ic:"camera",n:"Kamera"},
+ tv:{x:700,y:600,ic:"tv",n:"Televízor"},ph:{x:900,y:520,ic:"phone",n:"Mobil",wifi:1},nb:{x:900,y:160,ic:"laptop",n:"Notebook",wifi:1}};
 const L={rt:"net",sw:"rt",ap:"sw",pc1:"sw",pc2:"sw",pr:"sw",cam:"sw",tv:"sw",ph:"ap",nb:"ap"};
 const ST={net:1,rt:1,sw:1};const BAD={};let mode="build",sel=null,pk=0,ipN=10;
 const sv=document.getElementById("sv"),NS="http://www.w3.org/2000/svg";
@@ -62,7 +73,7 @@ function draw(){sv.innerHTML="";
   cab[k].onclick=()=>cabClick(k)}
  for(const k in N){const n=N[k],g=el("g",{class:"node",transform:`translate(${n.x},${n.y})`});nd[k]=g;
   el("rect",{class:"box",x:-62,y:-44,width:124,height:88,rx:12},g);
-  const t1=el("text",{class:"ico",y:2},g);t1.textContent=n.ic;
+  const t1=el("g",{class:"ico",transform:"translate(-17,-31) scale(1.42)"},g);t1.innerHTML=IC[n.ic];
   const t2=el("text",{y:26},g);t2.textContent=n.n;
   const t3=el("text",{class:"ip",y:40},g);t3.textContent=n.ip||"";n.ipEl=t3;
   el("circle",{class:"led",cx:50,cy:-32,r:5},g);
