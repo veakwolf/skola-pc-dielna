@@ -5,7 +5,8 @@ const PART_IDS = ["p1", "p2", "p3", "p4", "p7"];
 const navBtn = id => document.querySelector(`.nav [data-p="${id}"]`);
 const triedaInfo = t => TRIEDY.find(x => x.trieda === t);
 const ukazka = () => !!(triedaInfo(profile.trieda) || {}).ukazka;
-const novyPokus = () => Date.now().toString(36) + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(36)).join("");
+const novyPokus = () =>
+  Date.now().toString(36) + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(36)).join("");
 const ICON_OK =
   '<svg class="ico-ok" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -308,7 +309,6 @@ $("#startForm").onsubmit = async e => {
   err.textContent = "";
   if (!m || !p || !t) return (err.textContent = "Vyplň meno, priezvisko a vyber triedu.");
   if (!info) return (err.textContent = "Vyber triedu zo zoznamu.");
-  if (!uk && ENDPOINT && !k) return (err.textContent = "Napíš kód hodiny. Povie ti ho majster.");
   pokus = novyPokus();
   kod = uk ? "" : k;
   Object.assign(profile, { meno: m, priezvisko: p, trieda: t });
@@ -321,7 +321,11 @@ $("#startForm").onsubmit = async e => {
         btn.disabled = false;
         btn.textContent = "Začať prácu";
         err.textContent =
-          r.chyba === "kod" ? "Kód hodiny nie je správny. Opýtaj sa majstra." : r.sprava || "Prihlásenie zlyhalo.";
+          r.chyba !== "kod"
+            ? r.sprava || "Prihlásenie zlyhalo."
+            : k
+              ? "Kód hodiny nie je správny. Opýtaj sa majstra."
+              : "Napíš kód hodiny. Povie ti ho majster.";
         return;
       }
       startOk = true;
@@ -501,13 +505,21 @@ function renderFeedback() {
       (wrong.length > 6 ? li("why", `a ďalších ${wrong.length - 6} chybných krokov.`) : "") +
       `</ul></div>`;
   }
+  // pri známkovaných režimoch (výsledky až po odoslaní) sa správne odpovede neukazujú,
+  // aby ich žiaci nemohli posunúť ďalšej skupine
   const desk = (name, list, st) => {
     const bad = [];
     list.forEach((q, i) => {
       const x = st[i],
-        spr = `<span class="why">Správne: ${esc(x.opts[x.ans])}. ${esc(q.e)}</span>`;
-      if (x.pick === null) bad.push(li("bad", `<b>${q.s}:</b> nezodpovedané. ${spr}`));
-      else if (x.pick !== x.ans) bad.push(li("bad", `<b>${q.s}:</b> tvoja odpoveď „${esc(x.opts[x.pick])}“. ${spr}`));
+        spr = M.skryte ? "" : ` <span class="why">Správne: ${esc(x.opts[x.ans])}. ${esc(q.e)}</span>`;
+      if (x.pick === null) bad.push(li("bad", `<b>${q.s}:</b> nezodpovedané.${spr}`));
+      else if (x.pick !== x.ans)
+        bad.push(
+          li(
+            "bad",
+            M.skryte ? `<b>${q.s}:</b> nesprávne.` : `<b>${q.s}:</b> tvoja odpoveď „${esc(x.opts[x.pick])}“.${spr}`
+          )
+        );
     });
     const ok = st.filter(x => x.pick !== null && x.pick === x.ans).length;
     return `<div><h3>${name}: ${ok} z ${list.length} správne</h3><ul>${bad.join("") || li("ok", "Všetko správne.")}</ul></div>`;
@@ -662,8 +674,7 @@ function odoslane(sprava) {
 function applyPick(pk, savedDesks) {
   PICK = pk;
   MODE = MODES[pk.rezim];
-  TEL = T2M = pk.rezim === "telekom";
-  LGM = pk.rezim === "logika";
+  TEL = pk.rezim === "telekom";
   PERM = !!MODE.skryte;
   STEPS = MODE.steps();
   if (!savedDesks || order.length !== STEPS.length) {

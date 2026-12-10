@@ -20,10 +20,8 @@ const LOG = [];
 let T0 = null;
 let PICK = null;
 let MODE = null;
-// skratky režimu: TEL = telekom, LGM = logika, PERM = výsledky sa ukážu až po odoslaní
+// skratky režimu: TEL = telekom, PERM = výsledky sa ukážu až po odoslaní
 let TEL = false,
-  T2M = false,
-  LGM = false,
   PERM = false;
 let SV = {};
 let odhlasujem = false;

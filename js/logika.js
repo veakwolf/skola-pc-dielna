@@ -1,11 +1,4 @@
 /* Číselné sústavy a pravdivostné tabuľky */
-const LG_GATES = {
-  AND: (a, b) => a & b,
-  OR: (a, b) => a | b,
-  NAND: (a, b) => 1 - (a & b),
-  NOR: (a, b) => 1 - (a | b),
-  XOR: (a, b) => a ^ b
-};
 const LG_TABLES = [
   { id: "NOT", n: 1, f: r => 1 - r[0] },
   { id: "AND", n: 2, f: r => r[0] & r[1] },

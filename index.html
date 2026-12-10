@@ -88,7 +88,7 @@
             <h1>Konfigurátor zostavy</h1>
             <p class="hint">Zostavu odovzdáš, keď je kompatibilná a spĺňa všetky požiadavky zákazníka.</p>
           </div>
-          <div id="lg" hidden style="display: grid; gap: 18px">
+          <div id="lg" class="stack" hidden>
             <div class="box lghow">
               <h2>Ako na to</h2>
               <div class="lgcols">
@@ -278,8 +278,8 @@
           </div>
           <div class="orders" id="orders"></div>
           <div class="box req" id="req"></div>
-          <div id="mt" hidden style="display: grid; gap: 18px"></div>
-          <div id="rj" hidden style="display: grid; gap: 18px">
+          <div id="mt" class="stack" hidden></div>
+          <div id="rj" class="stack" hidden>
             <div class="box svrule">
               <h2>Zadanie</h2>
               <p>
@@ -287,7 +287,7 @@
                 pin, a skontroluj zapojenie.
               </p>
             </div>
-            <div class="box tw"><table id="rjTable"></table></div>
+            <div id="rjTable" class="rjgrid"></div>
             <div class="box sendbox">
               <div class="act"><button class="lnk pri" id="rjCheck">Skontrolovať zapojenie</button></div>
               <div class="kv" style="margin: 0"><span>Pokusy o kontrolu</span><b class="num" id="rjTries">0</b></div>
@@ -295,7 +295,7 @@
             </div>
           </div>
           <div class="cfg">
-            <div style="display: grid; gap: 18px; min-width: 0">
+            <div class="stack">
               <div class="box tw"><table class="build" id="build"></table></div>
               <div class="box" id="catBox">
                 <div class="cath">
