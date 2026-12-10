@@ -1,21 +1,42 @@
-/* Správa: kód hodiny a dnešný prehľad. Heslo overuje Google skript, tu sa nikde neukladá natrvalo. */
+/* Správa: kód hodiny, dnešný prehľad a výsledky žiakov.
+   Heslo overuje Google skript a vráti dočasné prihlásenie (token). Heslo sa nikde neukladá. */
 const $ = s => document.querySelector(s);
 const esc = s =>
-  String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const HKEY = "pcdielna_admin";
-let heslo = "";
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+const norm = s =>
+  String(s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+const TKEY = "pcdielna_admin_token";
+const VERZIA = 3;
+let token = "";
 try {
-  heslo = sessionStorage.getItem(HKEY) || "";
+  token = sessionStorage.getItem(TKEY) || "";
 } catch (e) {}
+const S = {
+  kod: "",
+  dnes: [],
+  rows: [],
+  archiv: false,
+  sel: new Set(),
+  open: new Set(),
+  kroky: {},
+  sort: ["odoslane", -1]
+};
 
-async function admin(data) {
+/* ===== spojenie ===== */
+async function post(data) {
   const ctrl = new AbortController(),
-    t = setTimeout(() => ctrl.abort(), 25000);
+    t = setTimeout(() => ctrl.abort(), 45000);
   try {
     const r = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ akcia: "admin", heslo, ...data }),
+      body: JSON.stringify({ akcia: "admin", token, ...data }),
       signal: ctrl.signal
     });
     return JSON.parse(await r.text());
@@ -27,56 +48,64 @@ const CHYBY = {
   heslo: r =>
     `Nesprávne heslo.${r.zostava > 0 ? ` Zostávajú ${r.zostava} pokusy, potom sa správa na 15 minút zamkne.` : ""}`,
   zamknute: () => "Príliš veľa zlých pokusov. Správa je na 15 minút zamknutá.",
-  bez_hesla: () => "V tabuľke nie je nastavené heslo správcu (hárok Nastavenia, bunka B2)."
+  bez_hesla: () => "V tabuľke nie je nastavené heslo správcu (hárok Nastavenia, bunka B2).",
+  relacia: () => "Prihlásenie vypršalo, prihlás sa znova."
 };
-
-function zobraz(r) {
-  $("#aLogin").hidden = true;
-  $("#aPanel").hidden = false;
-  $("#aOut").hidden = false;
-  $("#aKod").textContent = r.kod || "vypnutý";
-  $("#aKod").classList.toggle("off", !r.kod);
-  const cas = iso => (iso ? new Date(iso).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" }) : "–");
-  const d = r.dnes || [];
-  $("#aDnes").innerHTML = d.length
-    ? "<thead><tr><th>Žiak</th><th>Trieda</th><th>Prihlásený</th><th>Odoslal</th><th>Štarty</th><th>Kontrola</th></tr></thead><tbody>" +
-      d
-        .map(z => {
-          const pozn = [
-            z.zlyKod ? `zlý kód ${z.zlyKod}×` : "",
-            z.odhlasil ? `odhlásil sa bez odoslania ${z.odhlasil}×` : ""
-          ].filter(Boolean);
-          const k = z.odoslal ? z.kontrola || "" : "";
-          return `<tr><td>${esc(z.meno)}</td><td>${esc(z.trieda)}</td><td class="mono">${cas(z.start)}</td><td class="mono">${z.odoslal ? cas(z.odoslal) : '<span class="adm-no">nie</span>'}</td><td class="mono ${z.starty > 1 ? "adm-bad" : ""}">${z.starty}</td><td class="${k && k !== "OK" ? "adm-bad" : ""}">${esc([k, ...pozn].filter(Boolean).join("; ") || "–")}</td></tr>`;
-        })
-        .join("") +
-      "</tbody>"
-    : '<tbody><tr><td class="hint">Dnes sa ešte nikto neprihlásil.</td></tr></tbody>';
+// volanie s prihlásením; pri chybe ukáže správu a vráti null
+async function volaj(data, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await post(data);
+    if (r.ok) return r;
+    if (r.chyba === "relacia" || r.chyba === "heslo") odhlas(CHYBY.relacia());
+    else sprava((CHYBY[r.chyba] || (() => r.sprava || "Niečo sa pokazilo."))(r));
+  } catch (e) {
+    sprava("Spojenie s tabuľkou zlyhalo. Skontroluj internet a skús znova.");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+  return null;
 }
 function sprava(t, ok) {
   const m = $("#aMsg");
   m.hidden = false;
   m.className = "note " + (ok ? "ok" : "bad");
   m.textContent = t;
+  clearTimeout(sprava.t);
+  sprava.t = setTimeout(() => (m.hidden = true), 8000);
 }
-async function volaj(data, tlacidlo) {
-  if (tlacidlo) tlacidlo.disabled = true;
-  try {
-    const r = await admin(data);
-    if (r.ok) return r;
-    if (r.chyba === "heslo" || r.chyba === "zamknute") odhlas(CHYBY[r.chyba](r));
-    else sprava((CHYBY[r.chyba] || (() => r.sprava || "Niečo sa pokazilo."))(r));
-  } catch (e) {
-    sprava("Spojenie s tabuľkou zlyhalo. Skontroluj internet a skús znova.");
-  } finally {
-    if (tlacidlo) tlacidlo.disabled = false;
-  }
-  return null;
+function dialog(nadpis, html, tlacidla) {
+  return new Promise(res => {
+    const d = $("#dlg");
+    d.innerHTML = `<h2>${nadpis}</h2><div class="dlg-t">${html}</div><div class="act">${tlacidla
+      .map(
+        (t, i) =>
+          `<button class="lnk${t[2] ? " " + t[2] : ""}" data-v="${t[0]}"${i === 0 ? " autofocus" : ""}>${t[1]}</button>`
+      )
+      .join("")}</div>`;
+    d.querySelectorAll("button").forEach(
+      b =>
+        (b.onclick = () => {
+          d.close();
+          res(b.dataset.v);
+        })
+    );
+    d.onclose = () => res("");
+    d.showModal();
+  });
+}
+
+/* ===== prihlásenie ===== */
+function ukazPanel() {
+  $("#aLogin").hidden = true;
+  $("#aPanel").hidden = false;
+  $("#aOut").hidden = false;
 }
 function odhlas(chyba) {
-  heslo = "";
+  if (token) post({ op: "odhlas" }).catch(() => {});
+  token = "";
   try {
-    sessionStorage.removeItem(HKEY);
+    sessionStorage.removeItem(TKEY);
   } catch (e) {}
   $("#aLogin").hidden = false;
   $("#aPanel").hidden = true;
@@ -85,43 +114,56 @@ function odhlas(chyba) {
   $("#aErr").textContent = chyba || "";
   $("#aHeslo").focus();
 }
-
 $("#aLogin").onsubmit = async e => {
   e.preventDefault();
-  heslo = $("#aHeslo").value.trim();
+  const heslo = $("#aHeslo").value.trim(),
+    b = $("#aGo");
   if (!heslo) return;
-  const b = $("#aGo");
   b.disabled = true;
   b.textContent = "Overujem…";
   $("#aErr").textContent = "";
   try {
-    const r = await admin({});
-    if (r.ok) {
+    const r = await post({ op: "prihlas", heslo });
+    if (r.ok && !r.token) $("#aStary").hidden = false;
+    else if (r.ok) {
+      token = r.token;
       try {
-        sessionStorage.setItem(HKEY, heslo);
+        sessionStorage.setItem(TKEY, token);
       } catch (x) {}
-      zobraz(r);
-    } else odhlas((CHYBY[r.chyba] || (() => r.sprava || "Prihlásenie zlyhalo."))(r));
+      $("#aHeslo").value = "";
+      stav(r);
+      ukazPanel();
+      nacitajVysledky();
+    } else $("#aErr").textContent = (CHYBY[r.chyba] || (() => r.sprava || "Prihlásenie zlyhalo."))(r);
   } catch (x) {
     $("#aErr").textContent = "Spojenie s tabuľkou zlyhalo. Skontroluj internet a skús znova.";
   }
   b.disabled = false;
   b.textContent = "Prihlásiť";
 };
-async function nastavKod(kod, tlacidlo) {
-  const r = await volaj({ op: "kod", kod }, tlacidlo);
+$("#aOut").onclick = () => odhlas();
+
+/* ===== kód hodiny ===== */
+function stav(r) {
+  S.kod = r.kod || "";
+  S.dnes = r.dnes || [];
+  $("#aStary").hidden = (r.verzia || 0) >= VERZIA;
+  $("#aKod").textContent = S.kod || "vypnutý";
+  $("#aKod").classList.toggle("off", !S.kod);
+  $("#aCopy").disabled = $("#aShow").disabled = !S.kod;
+  renderDnes();
+}
+async function nastavKod(kod, btn) {
+  const r = await volaj({ op: "kod", kod }, btn);
   if (!r) return;
-  zobraz(r);
+  stav(r);
   $("#aNovy").value = "";
-  sprava(
-    r.kod ? `Kód hodiny je teraz ${r.kod}. Povedz ho žiakom.` : "Kód je vypnutý, žiaci sa prihlásia bez neho.",
-    true
-  );
+  sprava(r.kod ? `Kód hodiny je teraz ${r.kod}.` : "Kód je vypnutý, žiaci sa prihlásia bez neho.", true);
 }
 $("#aSet").onsubmit = e => {
   e.preventDefault();
   const k = $("#aNovy").value.trim();
-  if (!k) return sprava("Napíš nový kód, alebo použi Vygenerovať.");
+  if (!k) return sprava("Napíš nový kód alebo použi Vygenerovať nový.");
   nastavKod(k, e.submitter);
 };
 // bez znakov, ktoré sa na tabuli pletú (0/O, 1/I/L)
@@ -130,14 +172,349 @@ $("#aGen").onclick = e => {
     r = crypto.getRandomValues(new Uint8Array(5));
   nastavKod([...r].map(x => Z[x % Z.length]).join(""), e.currentTarget);
 };
-$("#aOff").onclick = e => nastavKod("", e.currentTarget);
-$("#aRefresh").onclick = async e => {
-  const r = await volaj({}, e.currentTarget);
-  if (r) zobraz(r);
+$("#aOff").onclick = async e => {
+  const v = await dialog(
+    "Vypnúť kód hodiny?",
+    "<p>Prihlásiť sa a odoslať výsledky bude môcť ktokoľvek, kto pozná adresu stránky.</p>",
+    [
+      ["x", "Zrušiť"],
+      ["ok", "Vypnúť", "pri"]
+    ]
+  );
+  if (v === "ok") nastavKod("", e.currentTarget);
 };
-$("#aOut").onclick = () => odhlas();
+$("#aCopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(S.kod);
+    sprava("Kód je skopírovaný.", true);
+  } catch (e) {
+    sprava("Kopírovanie nefunguje, prepíš kód ručne.");
+  }
+};
+$("#aShow").onclick = () => {
+  $("#aBoardKod").textContent = S.kod;
+  $("#aBoard").hidden = false;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+};
+const zavriTabulu = () => {
+  $("#aBoard").hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+};
+$("#aBoard").onclick = zavriTabulu;
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#aBoard").hidden) zavriTabulu();
+});
 
-if (heslo)
-  volaj({}).then(r => {
-    if (r) zobraz(r);
+/* ===== dnes ===== */
+const casH = iso => (iso ? new Date(iso).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" }) : "–");
+function renderDnes() {
+  const d = S.dnes,
+    odoslali = d.filter(z => z.odoslal).length,
+    pracuju = d.filter(z => !z.odoslal && z.starty).length;
+  $("#aDnesSum").textContent = d.length
+    ? `Prihlásených ${d.length}, odoslalo ${odoslali}${pracuju ? `, ešte pracuje ${pracuju}` : ""}`
+    : "Dnes sa ešte nikto neprihlásil.";
+  $("#aDnes").innerHTML = d.length
+    ? "<thead><tr><th>Žiak</th><th>Trieda</th><th>Začal</th><th>Odoslal</th><th>Poznámka</th></tr></thead><tbody>" +
+      d
+        .map(z => {
+          const pozn = [
+            ...(z.odoslal && z.kontrola && z.kontrola !== "OK" ? String(z.kontrola).split("; ") : []),
+            z.starty > 1 ? `začal ${z.starty}×` : "",
+            z.zlyKod ? `zlý kód ${z.zlyKod}×` : "",
+            z.odhlasil ? `odhlásil sa bez odoslania` : ""
+          ].filter((x, i, a) => x && a.indexOf(x) === i);
+          return `<tr><td>${esc(z.meno)}</td><td>${esc(z.trieda)}</td><td class="mono">${casH(z.start)}</td><td class="mono">${
+            z.odoslal ? casH(z.odoslal) : '<span class="adm-wait">pracuje</span>'
+          }</td><td class="${pozn.length ? "adm-bad" : "adm-muted"}">${esc(pozn.join("; ") || "–")}</td></tr>`;
+        })
+        .join("") +
+      "</tbody>"
+    : "";
+}
+async function obnovDnes(btn) {
+  const r = await volaj({ op: "stav" }, btn);
+  if (r) stav(r);
+}
+$("#aRefresh").onclick = e => {
+  obnovDnes(e.currentTarget);
+  nacitajVysledky();
+};
+// počas hodiny sa prehľad obnovuje sám každú minútu
+setInterval(() => {
+  if (token && !document.hidden && !$("#aPanel").hidden) obnovDnes();
+}, 60000);
+
+/* ===== výsledky ===== */
+const POLIA = [
+  ["odoslane", "Odoslané"],
+  ["meno", "Meno"],
+  ["priezvisko", "Priezvisko"],
+  ["trieda", "Trieda"],
+  ["rezim", "Režim"],
+  ["zaciatok", "Začiatok"],
+  ["koniec", "Koniec"],
+  ["minut", "Minút"],
+  ["zostavy", "Zostavy"],
+  ["montaz_hotova", "Montáž hotová"],
+  ["montaz_chyby", "Montáž chyby"],
+  ["bios", "BIOS správne"],
+  ["bios_spolu", "BIOS spolu"],
+  ["servis", "Servis správne"],
+  ["servis_spolu", "Servis spolu"],
+  ["chyby", "Chybných krokov"],
+  ["odchody", "Odchody zo stránky"],
+  ["odchody_s", "Mimo stránky (s)"],
+  ["vlozene", "Vložený text"],
+  ["starty", "Štarty"],
+  ["kontrola", "Kontrola"],
+  ["suhrn", "Súhrn"]
+];
+const n = v => (v === "" || v == null ? null : Number(v));
+// úspešnosť v otázkach (BIOS/teória + servis/poruchy), rovnako merateľná vo všetkých režimoch
+function otazky(r) {
+  const a = (n(r.bios) || 0) + (n(r.servis) || 0),
+    b = (n(r.bios_spolu) || 0) + (n(r.servis_spolu) || 0);
+  return b ? { a, b, p: Math.round((a / b) * 100) } : null;
+}
+const podozrive = r => (r.kontrola && r.kontrola !== "OK") || n(r.starty) > 1;
+const datum = iso =>
+  iso
+    ? new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })
+    : "–";
+
+async function nacitajVysledky() {
+  $("#aVys").innerHTML = '<tbody><tr><td class="hint">Načítavam…</td></tr></tbody>';
+  const r = await volaj({ op: "vysledky", archiv: S.archiv });
+  if (!r) return;
+  if (!r.riadky) {
+    $("#aStary").hidden = false;
+    $("#aVys").innerHTML = "";
+    return;
+  }
+  S.rows = r.riadky;
+  S.sel.clear();
+  const tr = [...new Set(S.rows.map(x => String(x.trieda)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "sk")),
+    cur = $("#fTr").value;
+  $("#fTr").innerHTML = '<option value="">Všetky</option>' + tr.map(t => `<option>${esc(t)}</option>`).join("");
+  if (tr.includes(cur)) $("#fTr").value = cur;
+  renderVys();
+}
+function zobrazene() {
+  const t = $("#fTr").value,
+    dni = +$("#fOb").value,
+    q = norm($("#fQ").value.trim()),
+    bad = $("#fBad").checked;
+  let od = 0;
+  if (dni === 1) od = new Date().setHours(0, 0, 0, 0);
+  else if (dni) od = Date.now() - dni * 86400000;
+  const [k, dir] = S.sort;
+  const val = r =>
+    k === "otazky"
+      ? (otazky(r) || { p: -1 }).p
+      : k === "ziak"
+        ? norm(r.priezvisko + " " + r.meno)
+        : k === "odoslane"
+          ? new Date(r.odoslane).getTime()
+          : (n(r[k]) ?? norm(r[k]));
+  return S.rows
+    .filter(
+      r =>
+        (!t || String(r.trieda) === t) &&
+        (!od || new Date(r.odoslane).getTime() >= od) &&
+        (!q || norm(r.meno + " " + r.priezvisko).includes(q)) &&
+        (!bad || podozrive(r))
+    )
+    .sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * dir);
+}
+function detail(r) {
+  const casti = r.suhrn ? String(r.suhrn).split(" | ") : [],
+    o = otazky(r);
+  const kv = (l, v) => (v === "" || v == null ? "" : `<div><span>${l}</span><b>${esc(v)}</b></div>`);
+  const kroky = S.kroky[r.id];
+  return `<div class="adm-det">
+    ${casti.length ? `<div><h3>Výsledky</h3><ul class="adm-suhrn">${casti.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
+    <div class="adm-kv">
+      ${kv("Režim", r.rezim)}${kv("Začiatok", datum(r.zaciatok))}${kv("Koniec", datum(r.koniec))}${kv("Minút", r.minut)}
+      ${kv("Zostavy", r.zostavy)}${kv("Montáž hotová", r.montaz_hotova)}${kv("Montáž chyby", r.montaz_chyby)}
+      ${o ? kv("Otázky", `${o.a} / ${o.b} (${o.p} %)`) : ""}${kv("BIOS / teória", r.bios_spolu !== "" ? `${r.bios} / ${r.bios_spolu}` : "")}
+      ${kv("Servis / poruchy", r.servis_spolu !== "" ? `${r.servis} / ${r.servis_spolu}` : "")}${kv("Chybných krokov", r.chyby)}
+      ${kv("Odchody zo stránky", r.odchody !== "" ? `${r.odchody}× (${r.odchody_s || 0} s)` : "")}${kv("Vložený text", r.vlozene)}${kv("Štarty", r.starty)}
+      ${kv("Kontrola", r.kontrola)}
+    </div>
+    <div class="adm-kroky">${
+      kroky === undefined
+        ? `<button class="lnk" data-kroky="${esc(r.id)}">Zobraziť záznam krokov</button>`
+        : kroky === null
+          ? '<p class="hint">Načítavam kroky…</p>'
+          : kroky.length
+            ? `<h3>Záznam krokov (${kroky.length})</h3><ol class="adm-log">${kroky
+                .map(
+                  k =>
+                    `<li class="${k.ok === "nie" ? "bad" : k.ok === "áno" ? "ok" : ""}"><span class="mono">${esc(fmtSec(k.sec))}</span><b>${esc(k.cast)}</b><span>${esc(k.akcia)}${k.detail ? " – " + esc(k.detail) : ""}</span></li>`
+                )
+                .join("")}</ol>`
+            : '<p class="hint">K tomuto odovzdaniu sa nenašli žiadne kroky.</p>'
+    }</div></div>`;
+}
+const fmtSec = s => {
+  s = +s || 0;
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+};
+function renderVys() {
+  const L = zobrazene(),
+    vid = new Set(L.map(r => r.id));
+  [...S.sel].forEach(id => vid.has(id) || S.sel.delete(id));
+  const pct = L.map(otazky).filter(Boolean),
+    min = L.map(r => n(r.minut)).filter(x => x !== null);
+  $("#aStat").textContent = L.length
+    ? `${L.length} ${L.length === 1 ? "odovzdanie" : L.length < 5 ? "odovzdania" : "odovzdaní"}` +
+      (pct.length ? ` · otázky priemerne ${Math.round(pct.reduce((a, x) => a + x.p, 0) / pct.length)} %` : "") +
+      (min.length ? ` · priemerne ${Math.round(min.reduce((a, x) => a + x, 0) / min.length)} min` : "") +
+      (L.filter(podozrive).length ? ` · s upozornením ${L.filter(podozrive).length}` : "")
+    : "";
+  const th = (k, t) =>
+    `<th class="sort${S.sort[0] === k ? (S.sort[1] > 0 ? " asc" : " desc") : ""}" data-s="${k}">${t}</th>`;
+  const all = L.length && L.every(r => S.sel.has(r.id));
+  $("#aVys").innerHTML = L.length
+    ? `<thead><tr><th class="cb"><input type="checkbox" id="aAll" aria-label="Označiť všetky" ${all ? "checked" : ""}></th>${th("odoslane", "Odoslané")}${th("ziak", "Žiak")}${th("trieda", "Trieda")}${th("otazky", "Otázky")}${th("chyby", "Chyby")}${th("minut", "Čas")}<th>Kontrola</th></tr></thead><tbody>` +
+      L.map(r => {
+        const o = otazky(r),
+          open = S.open.has(r.id),
+          bad = podozrive(r);
+        const kontrola = [
+          r.kontrola && r.kontrola !== "OK" ? r.kontrola : "",
+          !r.kontrola && n(r.starty) > 1 ? `začal ${r.starty}×` : ""
+        ]
+          .filter(Boolean)
+          .join("; ");
+        return (
+          `<tr class="row${open ? " open" : ""}${S.sel.has(r.id) ? " sel" : ""}" data-id="${esc(r.id)}">
+          <td class="cb"><input type="checkbox" data-cb="${esc(r.id)}" ${S.sel.has(r.id) ? "checked" : ""} aria-label="Označiť"></td>
+          <td class="mono">${datum(r.odoslane)}</td><td><b>${esc(r.priezvisko)}</b> ${esc(r.meno)}</td><td>${esc(r.trieda)}</td>
+          <td>${o ? `<span class="adm-bar"><i style="width:${o.p}%" class="${o.p >= 75 ? "g" : o.p >= 50 ? "m" : "b"}"></i></span><span class="mono">${o.a}/${o.b}</span>` : "–"}</td>
+          <td class="mono">${esc(r.chyby)}</td><td class="mono">${r.minut !== "" ? esc(r.minut) + " min" : "–"}</td>
+          <td class="${bad ? "adm-bad" : "adm-ok"}">${bad ? esc(kontrola || "pozri detail") : r.kontrola === "OK" ? "OK" : ""}</td></tr>` +
+          (open ? `<tr class="det"><td colspan="8">${detail(r)}</td></tr>` : "")
+        );
+      }).join("") +
+      "</tbody>"
+    : `<tbody><tr><td class="hint">${S.rows.length ? "Filtru nezodpovedá žiadne odovzdanie." : S.archiv ? "Archív je prázdny." : "Zatiaľ žiadne odovzdania."}</td></tr></tbody>`;
+  $("#aBulk").hidden = !S.sel.size;
+  $("#aSel").textContent = `Označené: ${S.sel.size}`;
+  $("#aArch").hidden = S.archiv;
+  $("#aCsvAll").disabled = !L.length;
+}
+$("#aVys").onclick = async e => {
+  const t = e.target;
+  if (t.id === "aAll") {
+    zobrazene().forEach(r => (t.checked ? S.sel.add(r.id) : S.sel.delete(r.id)));
+    return renderVys();
+  }
+  if (t.dataset.cb) {
+    t.checked ? S.sel.add(t.dataset.cb) : S.sel.delete(t.dataset.cb);
+    return renderVys();
+  }
+  const s = t.closest("th[data-s]");
+  if (s) {
+    S.sort = [s.dataset.s, S.sort[0] === s.dataset.s ? -S.sort[1] : s.dataset.s === "odoslane" ? -1 : 1];
+    return renderVys();
+  }
+  if (t.dataset.kroky) {
+    const id = t.dataset.kroky;
+    S.kroky[id] = null;
+    renderVys();
+    const r = await volaj({ op: "kroky", id, archiv: S.archiv });
+    S.kroky[id] = r ? r.kroky : undefined;
+    return renderVys();
+  }
+  const row = t.closest("tr.row");
+  if (row && !t.closest(".cb")) {
+    const id = row.dataset.id;
+    S.open.has(id) ? S.open.delete(id) : S.open.add(id);
+    renderVys();
+  }
+};
+["#fTr", "#fOb", "#fBad"].forEach(s => ($(s).onchange = renderVys));
+$("#fQ").oninput = renderVys;
+document.querySelectorAll(".seg2 button").forEach(
+  b =>
+    (b.onclick = () => {
+      S.archiv = b.dataset.z === "1";
+      document.querySelectorAll(".seg2 button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      S.open.clear();
+      S.kroky = {};
+      nacitajVysledky();
+    })
+);
+$("#aNone").onclick = () => {
+  S.sel.clear();
+  renderVys();
+};
+
+/* hromadné akcie */
+function csv(rows) {
+  // bunky začínajúce = + - @ by Excel bral ako vzorec
+  const c = v => {
+    let s = String(v ?? "");
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const head = [...POLIA.map(p => p[1]), "Otázky %"];
+  const lines = rows.map(r =>
+    [
+      ...POLIA.map(([k]) => (k === "odoslane" || k === "zaciatok" || k === "koniec" ? datum(r[k]) : r[k])),
+      (otazky(r) || {}).p ?? ""
+    ]
+      .map(c)
+      .join(";")
+  );
+  const blob = new Blob(["﻿" + [head.map(c).join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"),
+    t = $("#fTr").value;
+  a.href = URL.createObjectURL(blob);
+  a.download = `vysledky${t ? "-" + t.replace(/\W+/g, "") : ""}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const vybrane = () => S.rows.filter(r => S.sel.has(r.id));
+$("#aCsv").onclick = () => csv(vybrane());
+$("#aCsvAll").onclick = () => csv(zobrazene());
+const zoznam = L =>
+  `<ul class="adm-dlist">${L.slice(0, 8)
+    .map(r => `<li>${esc(r.priezvisko)} ${esc(r.meno)}, ${esc(r.trieda)} – ${datum(r.odoslane)}</li>`)
+    .join("")}${L.length > 8 ? `<li>a ďalších ${L.length - 8}</li>` : ""}</ul>`;
+async function hromadne(op, btn) {
+  const L = vybrane();
+  if (!L.length) return;
+  const arch = op === "archivuj";
+  const v = await dialog(
+    arch ? `Archivovať ${L.length} odovzdaní?` : `Natrvalo zmazať ${L.length} odovzdaní?`,
+    zoznam(L) +
+      (arch
+        ? "<p>Presunú sa aj s krokmi do hárkov Archív – Odovzdania a Archív – Kroky. Nájdeš ich tu pod Archív.</p>"
+        : "<p><b>Zmažú sa aj s celým záznamom krokov a nedá sa to vrátiť.</b> Ak si ich chceš nechať, radšej ich archivuj.</p>"),
+    [
+      ["x", "Zrušiť"],
+      ["ok", arch ? "Archivovať" : "Zmazať natrvalo", arch ? "pri" : "danger"]
+    ]
+  );
+  if (v !== "ok") return;
+  const r = await volaj({ op, ids: L.map(x => x.id), archiv: S.archiv }, btn);
+  if (!r) return;
+  sprava(`${arch ? "Archivované" : "Zmazané"}: ${r.odovzdania} odovzdaní a ${r.kroky} krokov.`, true);
+  S.open.clear();
+  await nacitajVysledky();
+  obnovDnes();
+}
+$("#aArch").onclick = e => hromadne("archivuj", e.currentTarget);
+$("#aDel").onclick = e => hromadne("zmaz", e.currentTarget);
+
+/* ===== štart: prihlásenie z tejto karty ostane, kým ju nezavrieš ===== */
+if (token)
+  volaj({ op: "stav" }).then(r => {
+    if (!r) return;
+    stav(r);
+    ukazPanel();
+    nacitajVysledky();
   });

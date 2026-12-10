@@ -38,8 +38,12 @@ node tools/otazky.js zbal      # zapíše js/data/otazky.js
 
 ## Správa
 
-`admin.html` – po zadaní hesla (B2) nastavíš alebo vygeneruješ kód hodiny a vidíš, kto sa dnes prihlásil a odoslal.
-Heslo overuje Google skript. Po 5 zlých pokusoch sa správa na 15 minút zamkne.
+`admin.html` (heslo je v tabuľke: Nastavenia → B2)
 
-Hárky: **Odovzdania** (výsledky, stĺpec Kontrola označí podozrivé odovzdania), **Kroky** (celý záznam práce),
-**Štarty** (každé prihlásenie a odhlásenie bez odoslania).
+- kód hodiny: uložiť vlastný, vygenerovať nový, vypnúť, skopírovať, zobraziť cez celú obrazovku na tabuľu
+- dnes: kto sa prihlásil, kto ešte pracuje, kto odoslal, upozornenia (obnovuje sa samo každú minútu)
+- výsledky: filter podľa triedy, obdobia a mena, len s upozornením, triedenie stĺpcov, detail so súhrnom a záznamom krokov
+- označené odovzdania: stiahnuť CSV, archivovať (hárky Archív – Odovzdania / Archív – Kroky) alebo natrvalo zmazať aj s krokmi
+
+Heslo overuje Google skript a vydá dočasné prihlásenie na 4 hodiny (platí len v tej karte prehliadača).
+Po 5 zlých heslách sa správa na 15 minút zamkne.

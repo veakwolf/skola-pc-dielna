@@ -32,6 +32,11 @@
 
     <main class="gut">
       <div class="in adm">
+        <div class="note bad" id="aStary" hidden>
+          Skript v Google Tabuľke je starší ako táto stránka. Otvor tabuľku → Rozšírenia → Apps Script, vlož doň nový
+          <b>google-apps-script.gs</b> z repa a daj Deploy → Manage deployments → ceruzka → New version → Deploy.
+        </div>
+
         <form class="box adm-login" id="aLogin" novalidate>
           <h1>Správa</h1>
           <p class="hint">Zadaj heslo správcu.</p>
@@ -43,41 +48,91 @@
         </form>
 
         <div id="aPanel" class="stack" hidden>
-          <section class="box adm-kod">
-            <div>
-              <h2>Kód hodiny</h2>
-              <p class="hint">Žiaci ho zadajú pri prihlásení. Zmeň ho pred každou hodinou.</p>
-            </div>
-            <div class="adm-cur">
-              <span class="hint">Teraz platí</span>
-              <b id="aKod" class="mono"></b>
-            </div>
-            <form class="adm-set" id="aSet" novalidate>
-              <label class="fld"
-                >Nový kód<input
-                  id="aNovy"
-                  autocomplete="off"
-                  autocapitalize="characters"
-                  spellcheck="false"
-                  maxlength="20"
-              /></label>
-              <button class="lnk pri" type="submit">Uložiť</button>
-              <button class="lnk" type="button" id="aGen">Vygenerovať a uložiť</button>
-              <button class="lnk" type="button" id="aOff">Vypnúť kód</button>
-            </form>
-            <div class="note" id="aMsg" hidden></div>
-          </section>
+          <div class="adm-top">
+            <section class="box adm-kod">
+              <div class="adm-bh0">
+                <h2>Kód hodiny</h2>
+                <div class="act">
+                  <button class="lnk" id="aCopy">Kopírovať</button>
+                  <button class="lnk" id="aShow">Na tabuľu</button>
+                </div>
+              </div>
+              <b id="aKod" class="mono adm-big"></b>
+              <form class="adm-set" id="aSet" novalidate>
+                <label class="fld"
+                  >Nový kód<input
+                    id="aNovy"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    maxlength="20"
+                    placeholder="napr. SIETE3"
+                /></label>
+                <button class="lnk pri" type="submit">Uložiť</button>
+              </form>
+              <div class="act">
+                <button class="lnk" id="aGen">Vygenerovať nový</button>
+                <button class="lnk" id="aOff">Vypnúť kód</button>
+              </div>
+              <div class="note" id="aMsg" hidden></div>
+            </section>
 
-          <section class="box">
-            <div class="bh adm-bh">
-              <h2>Dnes</h2>
-              <button class="lnk" id="aRefresh">Obnoviť</button>
+            <section class="box adm-dnes">
+              <div class="adm-bh0">
+                <div>
+                  <h2>Dnes</h2>
+                  <p class="hint" id="aDnesSum"></p>
+                </div>
+                <button class="lnk" id="aRefresh">Obnoviť</button>
+              </div>
+              <div class="tw adm-dnes-t"><table id="aDnes"></table></div>
+            </section>
+          </div>
+
+          <section class="box adm-vys">
+            <div class="adm-bh0">
+              <div>
+                <h2>Výsledky</h2>
+                <p class="hint" id="aStat"></p>
+              </div>
+              <div class="seg2" role="group" aria-label="Zdroj">
+                <button data-z="0" aria-pressed="true">Aktuálne</button
+                ><button data-z="1" aria-pressed="false">Archív</button>
+              </div>
             </div>
-            <div class="tw"><table id="aDnes"></table></div>
+            <div class="adm-filters">
+              <label class="fld">Trieda<select id="fTr"></select></label>
+              <label class="fld"
+                >Obdobie<select id="fOb">
+                  <option value="1">Dnes</option>
+                  <option value="7" selected>Posledných 7 dní</option>
+                  <option value="30">Posledných 30 dní</option>
+                  <option value="0">Všetko</option>
+                </select></label
+              >
+              <label class="fld adm-q">Hľadať<input id="fQ" placeholder="meno alebo priezvisko" /></label>
+              <label class="adm-chk"><input type="checkbox" id="fBad" /> len s upozornením</label>
+            </div>
+            <div class="adm-bulk" id="aBulk" hidden>
+              <span id="aSel"></span>
+              <button class="lnk" id="aCsv">Stiahnuť CSV</button>
+              <button class="lnk" id="aArch">Archivovať</button>
+              <button class="lnk danger" id="aDel">Zmazať</button>
+              <button class="lnk" id="aNone">Zrušiť výber</button>
+            </div>
+            <div class="tw"><table id="aVys" class="adm-table"></table></div>
+            <div class="adm-foot"><button class="lnk" id="aCsvAll">Stiahnuť zobrazené ako CSV</button></div>
           </section>
         </div>
       </div>
     </main>
+
+    <div class="adm-board" id="aBoard" hidden>
+      <span>Kód hodiny</span>
+      <b class="mono" id="aBoardKod"></b>
+      <small>Klikni alebo stlač Esc pre zatvorenie</small>
+    </div>
+    <dialog id="dlg" class="dlg"></dialog>
 
     <script src="js/config.js"></script>
     <script src="js/admin.js"></script>
