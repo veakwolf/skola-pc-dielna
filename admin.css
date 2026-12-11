@@ -344,3 +344,60 @@
   color: var(--bar-muted);
   font-size: 14px;
 }
+
+/* podozrenie */
+.adm-warn {
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+.adm-warn.u1 {
+  color: #d39b17;
+}
+.adm-warn.u2 {
+  color: var(--bad);
+}
+.adm-pz {
+  font-weight: 600;
+}
+.adm-pz.u0 {
+  color: var(--muted);
+  font-weight: 400;
+}
+.adm-pz.u1 {
+  color: #b7820f;
+}
+.adm-pz.u2 {
+  color: var(--bad);
+}
+.adm-pz small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+  max-width: 260px;
+}
+.adm-sig {
+  border: 1px solid var(--line);
+  border-left: 4px solid #d39b17;
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 10px 14px;
+}
+.adm-sig.u2 {
+  border-left-color: var(--bad);
+}
+.adm-sig h3 {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.adm-sig ul {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+.adm-log li.dozor {
+  background: rgba(211, 155, 23, 0.14);
+}
+.adm-log li.dozor b {
+  color: #b7820f;
+}

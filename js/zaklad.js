@@ -61,6 +61,7 @@ function save() {
         awayN,
         awaySec,
         pasteN,
+        copyN,
         pokus,
         kod,
         startOk,

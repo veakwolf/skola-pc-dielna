@@ -12,7 +12,7 @@ const norm = s =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
 const TKEY = "pcdielna_admin_token";
-const VERZIA = 3;
+const VERZIA = 4;
 let token = "";
 try {
   token = sessionStorage.getItem(TKEY) || "";
@@ -266,6 +266,7 @@ const POLIA = [
   ["odchody", "Odchody zo stránky"],
   ["odchody_s", "Mimo stránky (s)"],
   ["vlozene", "Vložený text"],
+  ["kopie", "Skopírovaný text"],
   ["starty", "Štarty"],
   ["kontrola", "Kontrola"],
   ["suhrn", "Súhrn"]
@@ -277,7 +278,41 @@ function otazky(r) {
     b = (n(r.bios_spolu) || 0) + (n(r.servis_spolu) || 0);
   return b ? { a, b, p: Math.round((a / b) * 100) } : null;
 }
-const podozrive = r => (r.kontrola && r.kontrola !== "OK") || n(r.starty) > 1;
+/* Podozrenie z pomoci (AI, vyhľadávač, spolužiak). Je to len upozornenie, nie dôkaz:
+   každý signál pridá body, od 3 bodov "pozor", od 6 "podozrivé". */
+function podozrenie(r) {
+  const d = [],
+    g = r.signaly || {};
+  let b = 0;
+  const add = (body, text) => {
+    b += body;
+    d.push(text);
+  };
+  const odch = n(r.odchody) || 0,
+    sek = n(r.odchody_s) || 0,
+    vl = n(r.vlozene) || 0,
+    kp = n(r.kopie) || g.kopie || 0;
+  if (odch) add(Math.min(odch, 4), `odišiel zo stránky ${odch}× (spolu ${fmtDlzka(sek)})`);
+  if (sek >= 180) add(2, "dlho mimo stránky");
+  if (g.poOdchodeSpravne >= 2)
+    add(Math.min(g.poOdchodeSpravne, 4), `${g.poOdchodeSpravne}× sa vrátil na stránku a hneď odpovedal správne`);
+  if (kp) add(Math.min(kp * 2, 4), `skopíroval text ${kp}×`);
+  if (vl) add(Math.min(vl * 2, 4), `vložil text ${vl}×`);
+  if (g.rychle >= 3) add(2, `${g.rychle} správnych odpovedí do 3 s (rýchlejšie, než sa dá prečítať otázka)`);
+  const o = otazky(r),
+    min = n(r.minut);
+  if (o && o.p >= 90 && min !== null && min > 0 && min * 60 < o.b * 25) add(2, `takmer všetko správne za ${min} min`);
+  if (n(r.starty) > 1) add(2, `začal ${r.starty}×`);
+  if (r.kontrola && r.kontrola !== "OK")
+    String(r.kontrola)
+      .split("; ")
+      .forEach(k => /začal/.test(k) || add(3, k));
+  return { b, uroven: b >= 6 ? 2 : b >= 3 ? 1 : 0, dovody: d };
+}
+const fmtDlzka = s => (s >= 60 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : s + " s");
+const podozrive = r => podozrenie(r).uroven > 0;
+const IKONA = u =>
+  `<svg class="adm-warn u${u}" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="currentColor"/><path d="M8 6v4M8 11.6v.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const datum = iso =>
   iso
     ? new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })
@@ -312,11 +347,13 @@ function zobrazene() {
   const val = r =>
     k === "otazky"
       ? (otazky(r) || { p: -1 }).p
-      : k === "ziak"
-        ? norm(r.priezvisko + " " + r.meno)
-        : k === "odoslane"
-          ? new Date(r.odoslane).getTime()
-          : (n(r[k]) ?? norm(r[k]));
+      : k === "pod"
+        ? podozrenie(r).b
+        : k === "ziak"
+          ? norm(r.priezvisko + " " + r.meno)
+          : k === "odoslane"
+            ? new Date(r.odoslane).getTime()
+            : (n(r[k]) ?? norm(r[k]));
   return S.rows
     .filter(
       r =>
@@ -331,15 +368,17 @@ function detail(r) {
   const casti = r.suhrn ? String(r.suhrn).split(" | ") : [],
     o = otazky(r);
   const kv = (l, v) => (v === "" || v == null ? "" : `<div><span>${l}</span><b>${esc(v)}</b></div>`);
-  const kroky = S.kroky[r.id];
+  const kroky = S.kroky[r.id],
+    pz = podozrenie(r);
   return `<div class="adm-det">
+    ${pz.dovody.length ? `<div class="adm-sig u${pz.uroven}"><h3>${IKONA(Math.max(pz.uroven, 1))} ${pz.uroven === 2 ? "Podozrivé" : pz.uroven === 1 ? "Pozor" : "Drobné signály"} <span class="hint">(${pz.b} b.)</span></h3><ul>${pz.dovody.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="hint">Je to len upozornenie, nie dôkaz. Pozri záznam krokov: kedy odišiel, čo skopíroval a čo odpovedal hneď po návrate.</p></div>` : ""}
     ${casti.length ? `<div><h3>Výsledky</h3><ul class="adm-suhrn">${casti.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
     <div class="adm-kv">
       ${kv("Režim", r.rezim)}${kv("Začiatok", datum(r.zaciatok))}${kv("Koniec", datum(r.koniec))}${kv("Minút", r.minut)}
       ${kv("Zostavy", r.zostavy)}${kv("Montáž hotová", r.montaz_hotova)}${kv("Montáž chyby", r.montaz_chyby)}
       ${o ? kv("Otázky", `${o.a} / ${o.b} (${o.p} %)`) : ""}${kv("BIOS / teória", r.bios_spolu !== "" ? `${r.bios} / ${r.bios_spolu}` : "")}
       ${kv("Servis / poruchy", r.servis_spolu !== "" ? `${r.servis} / ${r.servis_spolu}` : "")}${kv("Chybných krokov", r.chyby)}
-      ${kv("Odchody zo stránky", r.odchody !== "" ? `${r.odchody}× (${r.odchody_s || 0} s)` : "")}${kv("Vložený text", r.vlozene)}${kv("Štarty", r.starty)}
+      ${kv("Odchody zo stránky", r.odchody !== "" ? `${r.odchody}× (${r.odchody_s || 0} s)` : "")}${kv("Vložený text", r.vlozene)}${kv("Skopírovaný text", r.kopie)}${kv("Štarty", r.starty)}
       ${kv("Kontrola", r.kontrola)}
     </div>
     <div class="adm-kroky">${
@@ -351,7 +390,7 @@ function detail(r) {
             ? `<h3>Záznam krokov (${kroky.length})</h3><ol class="adm-log">${kroky
                 .map(
                   k =>
-                    `<li class="${k.ok === "nie" ? "bad" : k.ok === "áno" ? "ok" : ""}"><span class="mono">${esc(fmtSec(k.sec))}</span><b>${esc(k.cast)}</b><span>${esc(k.akcia)}${k.detail ? " – " + esc(k.detail) : ""}</span></li>`
+                    `<li class="${k.cast === "Dozor" ? "dozor" : k.ok === "nie" ? "bad" : k.ok === "áno" ? "ok" : ""}"><span class="mono">${esc(fmtSec(k.sec))}</span><b>${esc(k.cast)}</b><span>${esc(k.akcia)}${k.detail ? " – " + esc(k.detail) : ""}</span></li>`
                 )
                 .join("")}</ol>`
             : '<p class="hint">K tomuto odovzdaniu sa nenašli žiadne kroky.</p>'
@@ -377,25 +416,21 @@ function renderVys() {
     `<th class="sort${S.sort[0] === k ? (S.sort[1] > 0 ? " asc" : " desc") : ""}" data-s="${k}">${t}</th>`;
   const all = L.length && L.every(r => S.sel.has(r.id));
   $("#aVys").innerHTML = L.length
-    ? `<thead><tr><th class="cb"><input type="checkbox" id="aAll" aria-label="Označiť všetky" ${all ? "checked" : ""}></th>${th("odoslane", "Odoslané")}${th("ziak", "Žiak")}${th("trieda", "Trieda")}${th("otazky", "Otázky")}${th("chyby", "Chyby")}${th("minut", "Čas")}<th>Kontrola</th></tr></thead><tbody>` +
+    ? `<thead><tr><th class="cb"><input type="checkbox" id="aAll" aria-label="Označiť všetky" ${all ? "checked" : ""}></th>${th("odoslane", "Odoslané")}${th("ziak", "Žiak")}${th("trieda", "Trieda")}${th("otazky", "Otázky")}${th("chyby", "Chyby")}${th("minut", "Čas")}${th("odchody", "Mimo stránky")}${th("pod", "Podozrenie")}</tr></thead><tbody>` +
       L.map(r => {
         const o = otazky(r),
           open = S.open.has(r.id),
-          bad = podozrive(r);
-        const kontrola = [
-          r.kontrola && r.kontrola !== "OK" ? r.kontrola : "",
-          !r.kontrola && n(r.starty) > 1 ? `začal ${r.starty}×` : ""
-        ]
-          .filter(Boolean)
-          .join("; ");
+          pz = podozrenie(r),
+          odch = n(r.odchody);
         return (
           `<tr class="row${open ? " open" : ""}${S.sel.has(r.id) ? " sel" : ""}" data-id="${esc(r.id)}">
           <td class="cb"><input type="checkbox" data-cb="${esc(r.id)}" ${S.sel.has(r.id) ? "checked" : ""} aria-label="Označiť"></td>
-          <td class="mono">${datum(r.odoslane)}</td><td><b>${esc(r.priezvisko)}</b> ${esc(r.meno)}</td><td>${esc(r.trieda)}</td>
+          <td class="mono">${datum(r.odoslane)}</td><td>${pz.uroven ? IKONA(pz.uroven) : ""}<b>${esc(r.priezvisko)}</b> ${esc(r.meno)}</td><td>${esc(r.trieda)}</td>
           <td>${o ? `<span class="adm-bar"><i style="width:${o.p}%" class="${o.p >= 75 ? "g" : o.p >= 50 ? "m" : "b"}"></i></span><span class="mono">${o.a}/${o.b}</span>` : "–"}</td>
           <td class="mono">${esc(r.chyby)}</td><td class="mono">${r.minut !== "" ? esc(r.minut) + " min" : "–"}</td>
-          <td class="${bad ? "adm-bad" : "adm-ok"}">${bad ? esc(kontrola || "pozri detail") : r.kontrola === "OK" ? "OK" : ""}</td></tr>` +
-          (open ? `<tr class="det"><td colspan="8">${detail(r)}</td></tr>` : "")
+          <td class="mono">${odch === null ? "–" : odch ? `${odch}× · ${fmtDlzka(n(r.odchody_s) || 0)}` : "0"}</td>
+          <td class="adm-pz u${pz.uroven}" title="${esc(pz.dovody.join("\n"))}">${pz.uroven === 2 ? "podozrivé" : pz.uroven === 1 ? "pozor" : "–"}${pz.uroven ? `<small>${esc(pz.dovody[0])}${pz.dovody.length > 1 ? ` a ďalšie (${pz.dovody.length - 1})` : ""}</small>` : ""}</td></tr>` +
+          (open ? `<tr class="det"><td colspan="9">${detail(r)}</td></tr>` : "")
         );
       }).join("") +
       "</tbody>"
@@ -417,7 +452,10 @@ $("#aVys").onclick = async e => {
   }
   const s = t.closest("th[data-s]");
   if (s) {
-    S.sort = [s.dataset.s, S.sort[0] === s.dataset.s ? -S.sort[1] : s.dataset.s === "odoslane" ? -1 : 1];
+    S.sort = [
+      s.dataset.s,
+      S.sort[0] === s.dataset.s ? -S.sort[1] : ["odoslane", "pod", "odchody"].includes(s.dataset.s) ? -1 : 1
+    ];
     return renderVys();
   }
   if (t.dataset.kroky) {
@@ -460,11 +498,13 @@ function csv(rows) {
     if (/^[=+\-@]/.test(s)) s = "'" + s;
     return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
-  const head = [...POLIA.map(p => p[1]), "Otázky %"];
+  const head = [...POLIA.map(p => p[1]), "Otázky %", "Podozrenie", "Dôvody"];
   const lines = rows.map(r =>
     [
       ...POLIA.map(([k]) => (k === "odoslane" || k === "zaciatok" || k === "koniec" ? datum(r[k]) : r[k])),
-      (otazky(r) || {}).p ?? ""
+      (otazky(r) || {}).p ?? "",
+      ["", "pozor", "podozrivé"][podozrenie(r).uroven],
+      podozrenie(r).dovody.join(", ")
     ]
       .map(c)
       .join(";")

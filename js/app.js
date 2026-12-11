@@ -419,12 +419,26 @@ document.addEventListener("paste", e => {
   log("Dozor", "vložil text (Ctrl+V)", kde + ": " + txt, false);
   updAway();
 });
+// skopírovaný text (napr. zadanie otázky do AI alebo vyhľadávača)
+let copyN = 0;
+document.addEventListener("copy", () => {
+  if (!profile.meno || sent) return;
+  const txt = String(window.getSelection() || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 80);
+  if (!txt) return;
+  copyN++;
+  log("Dozor", "skopíroval text (Ctrl+C)", txt, false);
+  updAway();
+});
 function updAway() {
   const e = $("#awayInfo");
   if (e)
     e.textContent =
       (awayN ? `Odchody zo stránky: ${awayN}× (spolu ${awaySec} s)` : "Odchody zo stránky: 0") +
-      (pasteN ? ` · Vložený text: ${pasteN}×` : "");
+      (pasteN ? ` · Vložený text: ${pasteN}×` : "") +
+      (copyN ? ` · Skopírovaný text: ${copyN}×` : "");
 }
 
 /* ===== spätná väzba po odoslaní ===== */
@@ -583,6 +597,7 @@ function vysledky() {
     odchody: awayN,
     odchody_s: awaySec,
     vlozene: pasteN,
+    kopie: copyN,
     start_overeny: startOk,
     suhrn: stav(true)
       .flatMap(p => p.rows)
@@ -741,6 +756,7 @@ if (saved) {
   awayN = saved.awayN || 0;
   awaySec = saved.awaySec || 0;
   pasteN = saved.pasteN || 0;
+  copyN = saved.copyN || 0;
   aNext = saved.aNext;
   aErr = saved.aErr;
   order = saved.order;

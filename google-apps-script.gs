@@ -63,7 +63,8 @@ function odovzdanie_(ss, d) {
     "Štartov za " + HODIN_STARTY + " h",
     "Kontrola",
     "Súhrn",
-    "Pokus"
+    "Pokus",
+    "Kopírovaný text"
   ];
   const odov = sheet_(ss, "Odovzdania", HLAVICKA);
   const pokus = String(d.pokus || "");
@@ -72,7 +73,7 @@ function odovzdanie_(ss, d) {
   if (pokus) {
     const n = odov.getLastRow();
     if (n > 1) {
-      const pokusy = odov.getRange(2, HLAVICKA.length, n - 1, 1).getValues();
+      const pokusy = odov.getRange(2, HLAVICKA.indexOf("Pokus") + 1, n - 1, 1).getValues();
       if (pokusy.some(r => String(r[0]) === pokus)) return { ok: true, duplikat: true };
     }
   }
@@ -116,7 +117,8 @@ function odovzdanie_(ss, d) {
       starty,
       kontrola.join("; ") || "OK",
       d.suhrn || "",
-      pokus
+      pokus,
+      d.kopie || 0
     ])
   );
   if (kontrola.length) odov.getRange(odov.getLastRow(), HLAVICKA.indexOf("Kontrola") + 1).setBackground("#fde2e1");
@@ -213,7 +215,7 @@ function nastavenia_(ss) {
 const ADMIN_POKUSY = 5; // po toľkých zlých heslách sa správa zamkne
 const ADMIN_ZAMOK_S = 15 * 60; // na koľko sekúnd
 const ADMIN_RELACIA_S = 4 * 3600; // ako dlho platí prihlásenie do správy
-const VERZIA = 3; // správa (admin.html) podľa toho pozná, či je skript aktuálny
+const VERZIA = 4; // správa (admin.html) podľa toho pozná, či je skript aktuálny
 const ZDROJ = { odov: "Odovzdania", kroky: "Kroky" };
 const ARCHIV = { odov: "Archív – Odovzdania", kroky: "Archív – Kroky" };
 
@@ -373,7 +375,8 @@ const POLIA = {
   starty: "Štartov za " + HODIN_STARTY + " h",
   kontrola: "Kontrola",
   suhrn: "Súhrn",
-  pokus: "Pokus"
+  pokus: "Pokus",
+  kopie: "Kopírovaný text"
 };
 function odovzdaniaData_(ss, zdroj) {
   const sh = ss.getSheetByName(zdroj.odov);
@@ -388,6 +391,7 @@ function idRiadku_(r, H) {
 }
 function vysledky_(ss, zdroj) {
   const { H, data } = odovzdaniaData_(ss, zdroj);
+  const sig = signaly_(ss, zdroj);
   return data
     .filter(r => r[1] || r[2])
     .map(r => {
@@ -398,8 +402,59 @@ function vysledky_(ss, zdroj) {
         if (v instanceof Date) v = v.toISOString();
         o[k] = v;
       }
+      if (o.pokus && sig[o.pokus]) o.signaly = sig[o.pokus];
       return o;
     });
+}
+
+// signály z prehľadu krokov: návrat zo stránky rovno so správnou odpoveďou,
+// správne odpovede rýchlejšie, ako sa dá otázka prečítať, kopírovanie a vkladanie
+function signaly_(ss, zdroj) {
+  const sh = ss.getSheetByName(zdroj.kroky);
+  if (!sh || sh.getLastRow() < 2) return {};
+  const data = sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(10, sh.getLastColumn())).getValues();
+  const out = {},
+    stav = {};
+  const BEZ_CASU = ["Montáž", "RJ45", "Konfigurátor", "Návrh siete", "Štart", "Odoslanie"];
+  data.forEach(k => {
+    const p = String(k[9] || "");
+    if (!p) return;
+    const o = (out[p] = out[p] || {
+      odpovede: 0,
+      spravne: 0,
+      poOdchode: 0,
+      poOdchodeSpravne: 0,
+      rychle: 0,
+      dlheOdchody: 0,
+      kopie: 0,
+      vlozenia: 0
+    });
+    const st = (stav[p] = stav[p] || { prev: null, prec: false });
+    const sec = Number(k[4]) || 0,
+      cast = String(k[5]),
+      akcia = String(k[6]);
+    if (cast === "Dozor") {
+      if (akcia === "opustil stránku") {
+        st.prec = true;
+        const m = String(k[7]).match(/(\d+)\s*s/);
+        if (m && +m[1] >= 20) o.dlheOdchody++;
+      } else if (akcia.indexOf("skopíroval") === 0) o.kopie++;
+      else if (akcia.indexOf("vložil") === 0) o.vlozenia++;
+      return;
+    }
+    if (k[8] === "áno" || k[8] === "nie") {
+      o.odpovede++;
+      if (k[8] === "áno") o.spravne++;
+      if (st.prec) {
+        o.poOdchode++;
+        if (k[8] === "áno") o.poOdchodeSpravne++;
+      }
+      if (k[8] === "áno" && st.prev !== null && sec - st.prev <= 3 && BEZ_CASU.indexOf(cast) < 0) o.rychle++;
+      st.prec = false;
+    }
+    st.prev = sec;
+  });
+  return out;
 }
 // podľa čoho sa nájdu kroky odovzdania: pokus, alebo pri starších meno + trieda + čas práce
 function ciele_(ss, ids, zdroj) {
