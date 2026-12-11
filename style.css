@@ -1574,3 +1574,128 @@ body.sent #p5 .sendbox:not(#feedback) .act {
     display: none;
   }
 }
+
+/* Káblové trasy (2.G) */
+.ktbox {
+  padding: 16px 18px;
+}
+.ktbox h2 {
+  margin: 0 0 6px;
+}
+.ktbox p {
+  margin: 0;
+  max-width: 80ch;
+}
+.ktgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .ktgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ktplan {
+  padding: 10px;
+}
+.ktsvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ktsvg .ktg {
+  stroke: var(--line2);
+  stroke-width: 1;
+}
+.ktsvg .ktw {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.ktsvg .ktn {
+  font: 600 13px var(--sans);
+  fill: var(--muted);
+  text-anchor: middle;
+}
+.ktsvg .kte {
+  stroke: #dc2626;
+  stroke-width: 3;
+  stroke-dasharray: 3 4;
+}
+.ktsvg .ktb {
+  stroke: #a16207;
+  stroke-width: 3;
+}
+.ktsvg .ktel {
+  font: 600 11px var(--sans);
+  fill: #dc2626;
+}
+.ktsvg .ktl {
+  font: 700 12px var(--sans);
+  fill: #fff;
+  text-anchor: middle;
+}
+.ktsvg .ktr {
+  fill: var(--fg);
+}
+.ktsvg .ktrt {
+  font: 700 12px var(--sans);
+  fill: var(--bg);
+  text-anchor: middle;
+}
+.ktsvg .ktd {
+  fill: var(--surface);
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.ktsvg .ktlab {
+  font: 600 12.5px var(--sans);
+  fill: var(--fg);
+}
+.ktsvg .ktsc {
+  font: 11.5px var(--sans);
+  fill: var(--muted);
+}
+.ktform {
+  padding: 16px 18px;
+  display: grid;
+  gap: 14px;
+}
+.ktform .fld > span {
+  font-weight: 600;
+}
+.ktform select,
+.ktform input {
+  width: 100%;
+}
+.ktseg {
+  display: flex;
+  gap: 8px;
+}
+.ktseg button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  font-weight: 700;
+  font-size: 15px;
+}
+.ktseg button i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.ktseg button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.ktpom {
+  margin: 0;
+}

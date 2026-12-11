@@ -55,6 +55,8 @@ function setMode() {
   $("#p1 .cfg").hidden = !cfg;
   $("#rj").hidden = M.p1 !== "rj";
   if (M.p1 === "rj") renderRJ();
+  $("#kt").hidden = M.p1 !== "kt";
+  if (M.p1 === "kt") renderKT();
   $("#mt").hidden = M.p1 !== "mt";
   if (M.p1 === "mt") renderMT();
   $("#p3 .bios").hidden = !M.bios;
@@ -128,6 +130,23 @@ function stav(odhal) {
       N: 1,
       tile: R.ok ? "hotový" : "nehotový",
       rows: [[`Kábel RJ45 (${R.typ})`, R.ok ? "zapojený správne" : "nedokončený", `pokusov: ${R.tries}`]]
+    });
+  } else if (M.p1 === "kt") {
+    const k = ktStat().ok,
+      N = SV.kt.o.length;
+    P.push({
+      id: "p1",
+      nazov: "Káblové trasy",
+      n: k,
+      N,
+      tile: `${k} / ${N}`,
+      rows: [
+        [
+          "Káblové trasy",
+          `${k} / ${N} zákaziek hotových`,
+          `pokusov: ${SV.kt.o.reduce((a, id) => a + (SV.kt.tries[id] || 0), 0)}`
+        ]
+      ]
     });
   } else if (M.p1 === "mt") {
     const k = mtScore(),
@@ -288,6 +307,7 @@ function zadanieText() {
     "obtiažnosť: " +
     PICK.lvl +
     (SV.rj && M.p1 === "rj" ? " | kábel RJ45: " + SV.rj.typ : "") +
+    (SV.kt && M.p1 === "kt" ? " | káblové trasy: " + SV.kt.o.map(id => ktZak(id).short).join(", ") : "") +
     (ORDERS.length ? " | zákazky: " + ORDERS.map(o => o.no + " " + o.short).join(", ") : "") +
     " | " +
     M.desky[0][1] +
@@ -479,6 +499,17 @@ function renderFeedback() {
             .join("")
     }</ul></div>`;
   }
+  if (M.p1 === "kt")
+    h += `<div><h3>Káblové trasy: ${ktStat().ok} z ${SV.kt.o.length}</h3><ul>${SV.kt.o
+      .map(id => {
+        const z = ktZak(id),
+          t = SV.kt.tries[id] || 0;
+        return SV.kt.ok[id]
+          ? li("ok", `${z.short}: hotová, pokusov ${t}.`)
+          : li("bad", `${z.short}: nedokončená (pokusov ${t}).`) +
+              (SV.kt.last[id] || []).map(x => li("why", esc(x))).join("");
+      })
+      .join("")}</ul></div>`;
   if (M.p1 === "mt")
     h += `<div><h3>Pojmy: ${mtScore()} z ${SV.mt.length}</h3><ul>${MT_SETS3.map((s, i) =>
       li(
@@ -574,13 +605,15 @@ function vysledky() {
     zostavy:
       M.p1 === "cfg"
         ? Object.keys(passed).length
-        : M.p1 === "rj"
-          ? SV.rj.ok
-            ? 1
-            : 0
-          : M.p1 === "mt"
-            ? mtScore()
-            : g.pr,
+        : M.p1 === "kt"
+          ? ktStat().ok
+          : M.p1 === "rj"
+            ? SV.rj.ok
+              ? 1
+              : 0
+            : M.p1 === "mt"
+              ? mtScore()
+              : g.pr,
     montaz_hotova: M.casti.p2 ? asmDone : M.p1 === "lg" ? g.tb === g.tbN : "",
     montaz_chyby: M.casti.p2
       ? aErr
@@ -689,7 +722,7 @@ function odoslane(sprava) {
 function applyPick(pk, savedDesks) {
   PICK = pk;
   MODE = MODES[pk.rezim];
-  TEL = pk.rezim === "telekom";
+  TEL = pk.rezim === "telekom" || pk.rezim === "titt";
   PERM = !!MODE.skryte;
   STEPS = MODE.steps();
   if (!savedDesks || order.length !== STEPS.length) {
@@ -712,6 +745,7 @@ function applyPick(pk, savedDesks) {
   if (MODE.p4 === "nc" && !SV.nc) SV = { ...SV, nc: ncInit() };
   if (MODE.p1 === "rj" && !SV.rj) SV = { ...SV, rj: rjInit(pk.rj || "priamy") };
   if (MODE.p1 === "mt" && !SV.mt) SV = { ...SV, mt: mtInit() };
+  if (MODE.p1 === "kt" && !SV.kt) SV = { ...SV, kt: ktInit() };
   if (SV.lg) lgSkry(SV.lg);
   biosSt = makeDesk(BIOS, $("#biosDesk"), MODE.desky[0][0], MODE.desky[0][1], savedDesks ? savedDesks.bios : null);
   diagSt =

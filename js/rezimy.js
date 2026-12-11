@@ -193,6 +193,42 @@ const MODES = {
   }
 };
 
+// 2.G TITT: kabeláž a telekomunikácie (na učenie, s vysvetleniami)
+MODES.titt = {
+  lvl: "titt",
+  p1: "kt",
+  p4: "desk",
+  casti: {
+    p1: [
+      "Káblové trasy",
+      "Káblové trasy",
+      "Pre každú zákazku vyber na pôdoryse správnu trasu, vhodný kábel a uloženie a vypočítaj dĺžku kábla. Neprijatý návrh môžeš opraviť a odovzdať znova."
+    ],
+    p2: [
+      "Montáž zásuvky",
+      "Montáž dátovej zásuvky v lište",
+      "Vyberaj kroky v poradí, v akom ich robíš od dohody so zákazníkom po zapísanie zásuvky. Pri chybe sa ukáže vysvetlenie."
+    ],
+    p3: [
+      "Teória",
+      "Kabeláž a telekomunikácie",
+      "Pri každej otázke si najprv prečítaj krátke vysvetlenie, potom odpovedz. Ak sa pomýliš, môžeš to skúsiť znova."
+    ],
+    p4: [
+      "Poruchy",
+      "Poruchy",
+      "Vyber zákazku vľavo, sprav kontroly a urči príčinu poruchy. Ak sa pomýliš, môžeš to skúsiť znova."
+    ]
+  },
+  desky: [
+    ["T-", "Teória"],
+    ["P-", "Poruchy"]
+  ],
+  pick: () => ({ o: [], b: pickN(TITT_Q, 10), d: pickN(TITT_D, 5) }),
+  data: pk => ({ o: [], b: pk.b.map(i => TITT_Q[i]), d: pk.d.map(i => TITT_D[i]) }),
+  steps: () => DATA_STEPS
+};
+
 // zadanie uložené staršou verziou stránky (pred zavedením režimov)
 function staryRezim(pk) {
   if (pk.rezim) return pk.rezim;

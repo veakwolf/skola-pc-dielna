@@ -12,11 +12,12 @@ const ENDPOINT =
 //   "hw"      – hardvér PC na známku: zostavy, montáž, komponenty, servis (výsledky až po odoslaní)
 //   "siete"   – krimpovanie RJ45, siete a návrh siete (výsledky až po odoslaní)
 //   "logika"  – prevody, pravdivostné tabuľky, logické členy a obvody
+//   "titt"    – 2.G: káblové trasy na pôdoryse, montáž dátovej zásuvky, teória kabeláže, poruchy
 //   "telekom" – pojmy, montáž telefónnej zásuvky, teória, poruchy + číselné sústavy
 // ukazka: true – nič sa neodosiela a netreba kód hodiny (deň otvorených dverí)
 const TRIEDY = [
   { trieda: "1.D", rezim: "lahka" },
   { trieda: "2.C", rezim: "hw" },
-  { trieda: "2.G", rezim: "lahka" },
+  { trieda: "2.G", rezim: "titt" },
   { trieda: "3.C", rezim: "siete" }
 ];
