@@ -18,6 +18,5 @@ const TRIEDY = [
   { trieda: "1.D", rezim: "lahka" },
   { trieda: "2.C", rezim: "hw" },
   { trieda: "2.G", rezim: "lahka" },
-  { trieda: "3.C", rezim: "siete" },
-  { trieda: "Ukážka", nazov: "Ukážka – deň otvorených dverí", rezim: "siete", ukazka: true }
+  { trieda: "3.C", rezim: "siete" }
 ];
