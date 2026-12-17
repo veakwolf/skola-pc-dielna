@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servisné zákazky – PC Dielňa</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+header{display:flex;align-items:center;gap:18px;padding:14px 24px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;flex:1}header h1 span{color:#ff7a2f}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button,.btn{font:600 15px inherit;padding:9px 14px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+nav button .tp{font-weight:500;font-size:12px;margin-left:6px;color:#8b949e}nav button.hot{border-color:#3fb950}nav button.hot .tp{color:#3fb950}nav button.on .tp{color:#fff}
+.nextp{margin-top:10px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.pcards button{text-align:left;padding:10px 12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer;font:13px inherit;display:flex;flex-direction:column;gap:3px}.pcards button b{font-size:13.5px}.pcards button span{color:#8b949e;font-size:12.5px;line-height:1.4}.pcards button i{font-style:normal;font-family:Consolas,monospace;color:#ff7a2f;margin-top:auto;padding-top:4px}.pcards button.on{border-color:#ff7a2f;background:#3a2212}.pcards button:disabled{cursor:default;opacity:.75}.pcards button.on:disabled{opacity:1}
+nav button.on,.btn.pri{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
+main{max-width:1180px;margin:0 auto;padding:24px}
+section{display:none}section.on{display:block}
+h2{margin:0 0 6px;font-size:26px}.sub{color:#8b949e;margin:0 0 18px;line-height:1.55}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:17px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #30363d;padding:6px 8px;text-align:left;vertical-align:top}th{color:#8b949e;font-weight:600}
+.spec{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.spec b{color:#ff7a2f;display:block;font-size:14px;margin-bottom:2px}.spec span{color:#8b949e}
+.ck{display:flex;flex-direction:column;gap:6px}.ck label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid #30363d;border-radius:8px;background:#21262d;cursor:pointer;line-height:1.4}
+.ck label.ok{border-color:#3fb950;background:#132a1b}.ck label.bad{border-color:#f85149;background:#2d1416}.ck label.miss{border-color:#d29922;background:#2b2210}
+.ck small{display:block;color:#c9d1d9;margin-top:4px}
+input[type=number],input[type=text]{font:16px Consolas,monospace;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:9px 10px;width:160px}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;line-height:1.5;display:none}.fb.ok{display:block;background:#132a1b;border:1px solid #3fb950}.fb.bad{display:block;background:#2d1416;border:1px solid #f85149}
+.score{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.score div{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:6px 12px;font-size:13px;color:#8b949e}.score b{color:#ff7a2f;font-size:18px;margin-right:4px}
+.opts{display:flex;flex-direction:column;gap:8px}.opts button{text-align:left;font:15px inherit;padding:10px 12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.opts button.on{background:#2c1c14;border-color:#ff7a2f}.opts button:disabled{cursor:default}.opts button.ok{background:#132a1b;border-color:#3fb950}.opts button.bad{background:#2d1416;border-color:#f85149}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk button{font:14px inherit;padding:7px 11px;border-radius:7px;border:1px dashed #30363d;background:#0d1117;color:#c9d1d9;cursor:pointer}.chk button.done{border-style:solid;border-color:#58a6ff;color:#58a6ff}
+.mform{display:flex;gap:28px;flex-wrap:wrap}.ports{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ports span{font-size:13px;padding:5px 9px;border:1px solid #30363d;border-radius:6px;background:#0d1117;color:#c9d1d9}.ports b{color:#ff7a2f;font-family:Consolas,monospace;margin-left:4px}.ports em{font-style:normal;color:#8b949e;font-size:12.5px}
+.dev{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:10px 0;border-top:1px solid #30363d;font-size:14px;line-height:1.5}.dev>span{color:#8b949e}.dev b{display:block}.dev small{color:#8b949e;font-size:13px}
+.bios{background:#0a1018;border:1px solid #2b3a4f;border-radius:10px;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif}.bhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#111c2b;border-bottom:1px solid #2b3a4f}.bhead b{color:#58a6ff}.bhead span{color:#8b949e;font-size:13px}
+.btabs{display:flex;flex-wrap:wrap;background:#0d1622;border-bottom:1px solid #2b3a4f}.btabs button{background:none;border:0;color:#9fb0c3;padding:10px 16px;font:600 14px inherit;cursor:pointer;border-bottom:2px solid transparent}.btabs button.on{color:#fff;border-bottom-color:#58a6ff;background:#13243a}
+.bbody{display:grid;grid-template-columns:1fr 280px;min-height:330px}.blist{padding:8px 0}.brow{display:flex;justify-content:space-between;gap:14px;padding:9px 16px;cursor:pointer;font-size:14px}.brow:hover,.brow.open{background:#13243a}.brow b{color:#58a6ff;font-weight:600;text-align:right}.brow.ro{cursor:default}.brow.ro:hover{background:none}.brow.ro b{color:#c9d1d9}.brow.chg b{color:#ff7a2f}.brow.act span{color:#58a6ff}
+.bopts{display:flex;flex-direction:column;gap:4px;padding:6px 16px 10px 32px;background:#0f1c2d}.bopts button{text-align:left;background:#0a1018;border:1px solid #2b3a4f;color:#c9d1d9;padding:7px 10px;border-radius:6px;font:13.5px inherit;cursor:pointer}.bopts button.on{border-color:#58a6ff;color:#fff}
+.bhelp{border-left:1px solid #2b3a4f;padding:14px 16px;background:#0d1622;font-size:13.5px;line-height:1.55;color:#9fb0c3}.bhelp b{color:#e6edf3}.bhelp p{margin:6px 0 0}
+.bfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 16px;background:#111c2b;border-top:1px solid #2b3a4f;font-size:12.5px;color:#8b949e}
+@media(max-width:800px){.bbody{grid-template-columns:1fr}.bhelp{border-left:0;border-top:1px solid #2b3a4f}}
+.calc .cdisp{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 12px;text-align:right;font-family:Consolas,monospace;margin-bottom:10px;min-height:58px}.calc small{display:block;color:#8b949e;font-size:12px;min-height:16px}.calc #cV{font-size:22px;word-break:break-all}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ckeys button{padding:10px 0;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;font:600 16px inherit;cursor:pointer}.ckeys button:hover{border-color:#8b949e}.ckeys .op,.ckeys .fn{color:#ff7a2f}.ckeys .eq{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
+.res:empty::before{content:"Tu sa zobrazí výsledok kontroly.";font-family:"Segoe UI",system-ui,sans-serif}
+.res{font:13px Consolas,monospace;color:#8b949e;white-space:pre-wrap;margin-top:10px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;min-height:60px}
+.mono{font-family:Consolas,monospace}.hint{color:#8b949e;font-size:14px}
+.big{font:700 40px Consolas,monospace;color:#ff7a2f}
+.report{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.rname{font-size:20px;font-weight:700}.rdate{color:#8b949e;font-size:13.5px;margin-top:2px}
+.rgrid{display:flex;border:1px solid #30363d;border-radius:8px;overflow:hidden}
+.rgrid div{padding:8px 16px;border-right:1px solid #30363d;text-align:center;min-width:92px}.rgrid div:last-child{border-right:0}
+.rgrid span{display:block;font-size:12px;color:#8b949e;text-transform:uppercase;letter-spacing:.04em}.rgrid b{font:700 20px Consolas,monospace;color:#ff7a2f}
+.note{font-size:14px;padding:10px 12px;border-radius:8px;background:#0d1117;border:1px solid #30363d}.note.ok{border-color:#3fb950;background:#132a1b}.note.bad{border-color:#f85149;background:#2d1416}
+.fbhead{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:10px 16px}
+.fbl{display:grid;gap:14px;margin-top:12px}.fbl h3{margin:0 0 6px}.fbl ul{margin:0;padding-left:20px;line-height:1.6}.fbl .ok{color:#3fb950}.fbl .bad{color:#f85149}
+.wz{display:grid;grid-template-columns:260px 1fr;gap:16px}.wtray #wT{display:flex;flex-direction:column;gap:6px}.wtray button{text-align:left;font:13.5px inherit;padding:8px 10px;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}.wtray button.on{border-color:#ff7a2f;background:#2c1c14}.wtray button.done{opacity:.45;text-decoration:line-through}
+.b3{display:grid;grid-template-columns:280px 1fr;gap:16px}.b3tray #b3Items{display:flex;flex-direction:column;gap:5px}.b3tray button{text-align:left;font:13.5px inherit;padding:7px 10px;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}.b3tray button span{color:#8b949e}.b3tray button.on{border-color:#ff7a2f;background:#3a2212}.b3tray button.done{opacity:.45;text-decoration:line-through;cursor:default}
+#b3Faz{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#b3Faz span{font-size:12.5px;padding:4px 9px;border:1px solid #30363d;border-radius:20px;color:#8b949e}#b3Faz span.ok{border-color:#3fb950;color:#3fb950}
+#b3Wrap{position:relative;height:600px;border-radius:8px;overflow:hidden;background:#0d1117}#b3Wrap canvas{display:block;touch-action:none}#b3Tip{position:absolute;pointer-events:none;background:#161b22;border:1px solid #ff7a2f;color:#e6edf3;font:12.5px Consolas,monospace;padding:3px 7px;border-radius:5px;white-space:nowrap}#b3Cam{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#b3Cam button{font:12.5px inherit;padding:5px 9px;border-radius:6px;border:1px solid #30363d;background:#161b22cc;color:#c9d1d9;cursor:pointer}#b3Cam #b3Hint{border-color:#d29922;color:#d29922}#b3Load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+@media(max-width:900px){.b3{grid-template-columns:1fr}#b3Wrap{height:460px}}
+#wS{width:100%;height:auto;display:block}#wS .wt{cursor:pointer}#wS .wt rect{fill:#e6edf3;stroke:#111;stroke-width:1}#wS .wt:hover rect{fill:#ff7a2f}#wS .wt.ok rect{fill:#3fb950}#wS .wt text{fill:#c9d1d9;font:11px Consolas,monospace}
+.orders{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #30363d;border-radius:10px;overflow:hidden;margin-bottom:16px}.orders button{text-align:left;padding:12px 16px;background:#161b22;border:0;border-right:1px solid #30363d;color:#8b949e;font:13px inherit;cursor:pointer;display:grid;gap:2px}.orders button b{color:#e6edf3;font-size:15px}.orders button.on{background:#2c1c14;box-shadow:inset 0 -3px #ff7a2f}
+select{font:15px inherit;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:8px}
+@media(max-width:800px){.wz,.orders{grid-template-columns:1fr}}
+dialog{border:1px solid #30363d;border-radius:10px;padding:20px 22px;max-width:min(460px,calc(100vw - 32px));background:#161b22;color:#e6edf3}dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{font-size:20px}
+body.sent #nav button[data-t]:not([data-t="t5"]){display:none}
+@media print{header,.noprint,#sendBox{display:none!important}body{background:#fff;color:#000}.card{border-color:#ccc;background:#fff}}
+</style></head><body>
+<header><h1>Servisné <span>zákazky</span></h1>
+<nav id="nav"><button data-t="t1" class="on">1. Kompatibilita</button><button data-t="t2">2. Zdroj</button><button data-t="t3">3. BIOS</button><button data-t="t4">4. Oprava</button><button data-t="t6">5. Stavba PC</button><button data-t="t7">6. Setup</button><button data-t="t5">Výkaz</button><button id="odhl">Odhlásiť</button></nav></header>
+<main>
+
+<section id="t1" class="on">
+<h2>Kontrola zostavy pred montážou</h2>
+<p class="sub">Zákazník priniesol diely, ktoré si vybral sám. Prečítaj si ich údaje a označ všetko, čo je naozaj problém. Niektoré tvrdenia sú v poriadku. Každú zostavu odovzdávaš iba raz a výsledok uvidíš až po odoslaní výkazu.</p>
+<div class="score"><div>zostava <b id="k_n"></b>/<span id="k_all"></span></div></div>
+<div class="card"><h3 id="kT"></h3><p id="kZ" class="hint" style="margin-top:0"></p><div class="g3" id="kS"></div></div>
+<div class="card"><h3>Čo je na zostave zle?</h3><div class="ck" id="kC"></div>
+<div style="margin-top:12px;display:flex;gap:10px"><button class="btn pri" id="kGo">Odovzdať</button><button class="btn" id="kNext" hidden>Ďalšia zostava</button></div><div id="kFb" class="fb"></div></div>
+</section>
+
+<section id="t2">
+<h2>Výber zdroja</h2>
+<p class="sub">Spočítaj, koľko zostava najviac zoberie: <b>procesor + grafická karta + 50 W</b> za ostatné diely. Zdroj má mať aspoň o <b>30 % viac</b> a dosť káblov pre grafickú kartu. Vyber najmenší zdroj, ktorý stačí. Výsledok uvidíš až po odoslaní výkazu.</p>
+<div class="score"><div>zákazka <b id="z_n"></b>/5</div></div>
+<div class="g2"><div><div class="card"><h3>Zostava</h3><table id="zB"></table></div>
+<div class="card calc" style="margin-top:14px"><h3>Kalkulačka</h3><div class="cdisp"><small id="cH"></small><span id="cV">0</span></div>
+<div class="ckeys"><button data-c="C" class="fn">C</button><button data-c="(" class="fn">(</button><button data-c=")" class="fn">)</button><button data-c="/" class="op">÷</button><button data-c="7" class="">7</button><button data-c="8" class="">8</button><button data-c="9" class="">9</button><button data-c="*" class="op">×</button><button data-c="4" class="">4</button><button data-c="5" class="">5</button><button data-c="6" class="">6</button><button data-c="-" class="op">−</button><button data-c="1" class="">1</button><button data-c="2" class="">2</button><button data-c="3" class="">3</button><button data-c="+" class="op">+</button><button data-c="B" class="fn">⌫</button><button data-c="0" class="">0</button><button data-c="." class="">,</button><button data-c="=" class="eq">=</button></div></div></div>
+<div class="card"><h3>1. Koľko zostava najviac zoberie?</h3><input type="number" id="zW" placeholder="W">
+<h3 style="margin-top:18px">2. Ktorý zdroj vyberieš?</h3><div class="opts" id="zP"></div>
+<div style="margin-top:12px;display:flex;gap:10px"><button class="btn pri" id="zGo">Odovzdať</button><button class="btn" id="zNext" hidden>Ďalšia zákazka</button></div><div id="zFb" class="fb"></div></div></div>
+</section>
+
+<section id="t3">
+<h2>Nastavenie BIOS-u</h2>
+<p class="sub">Prečítaj si zákazku, v BIOS-e nájdi, čo treba zmeniť, a ulož. Zmeň iba to, čo zákazka potrebuje.</p>
+<div class="score"><div>zákazka <b id="b_n"></b>/6</div></div>
+<div class="card" style="margin-bottom:14px"><h3 id="bW" style="margin-bottom:4px"></h3><p id="bT" style="margin:0;line-height:1.55"></p></div>
+<div id="bios" class="bios"></div>
+<div style="margin-top:12px;display:flex;gap:10px"><button class="btn pri" id="bGo">Uložiť a reštartovať (F10)</button><button class="btn" id="bNext" hidden>Ďalšia zákazka</button></div><div id="bFb" class="fb"></div>
+</section>
+
+<section id="t4">
+<h2>Oprava v servise</h2>
+<p class="sub">Každá kontrola trvá nejaký čas. Rob tie, ktoré dávajú zmysel, a potom vyber príčinu. Čím menej zbytočného času, tým lepšie. Príčinu vyberáš iba raz a výsledok uvidíš až po odoslaní výkazu.</p>
+<div class="score"><div>prípad <b id="d_n"></b>/<span id="d_all"></span></div><div>čas na prípade <b id="d_t">0</b>min</div></div>
+<div class="g2"><div class="card"><h3>Čo hovorí zákazník</h3><p id="dT" style="margin-top:0;line-height:1.55"></p><h3>Kontroly</h3><div class="chk" id="dK"></div><div class="res" id="dR"></div></div>
+<div class="card"><h3>Príčina</h3><div class="opts" id="dO"></div><div id="dFb" class="fb"></div><div style="margin-top:12px"><button class="btn pri" id="dNext" hidden>Ďalší prípad</button></div></div></div>
+</section>
+
+<section id="t6">
+<h2>Stavba počítača</h2>
+<p class="sub">Postav počítač tak, ako by si to robil v servise, od dielov na stole až po zapnutie. Vyber diel alebo kábel a klikni na miesto, kam patrí. <button class="btn" id="b3How" style="font-size:13px;padding:4px 10px;margin-left:4px">Ako na to</button></p>
+<div class="score"><div>hotové kroky <b id="b3n">0</b>/<span id="b3all">23</span></div><div>chyby <b id="b3e">0</b></div><div>nápovedy <b id="b3h">0</b></div></div>
+<div class="b3"><div class="card b3tray"><h3>Diely a káble</h3><div id="b3Items"></div><div id="b3Sel" class="spec" style="margin-top:12px"></div></div>
+<div class="card b3view"><div id="b3Faz"></div><div id="b3Wrap"><div id="b3Tip" hidden></div><div id="b3Cam"><button data-v="stol">Stôl</button><button data-v="skrinka">Skrinka</button><button data-v="celok">Celok</button><button data-v="doska">Doska</button><button data-v="spodok">Zdroj</button><button data-v="panel">Predný panel</button><button id="b3Hint">Nápoveda</button></div><div id="b3Load" class="hint">Načítavam 3D…</div></div><div id="b3Fb" class="fb"></div><button class="btn pri nextp" id="b3Next" hidden></button>
+</div></div>
+</section>
+
+<section id="t7">
+<h2>Setup pre zákazníka</h2>
+<p class="sub">Si technik v predajni. Zákazník už má počítač a k nemu chce všetko ostatné: monitory, klávesnicu, myš a ďalšie. Prečítaj si, čo potrebuje, vyber diely a zmesti sa do rozpočtu. Ak niečo nesedí, zákazník návrh neprijme. Každé neúspešné odovzdanie sa počíta ako pokus.</p>
+<div id="sx"></div>
+</section>
+
+<section id="t5">
+<h2>Výkaz práce</h2>
+<p class="sub">Keď máš hotové všetky časti, skontroluj výkaz a dole ho odošli majstrovi.</p>
+<div class="card report"><div><div class="rname" id="rName"></div><div class="rdate" id="rDate"></div></div><div class="rgrid" id="rGrid"></div></div>
+<div class="card"><table style="font-size:15px" id="rTable"></table></div>
+<div class="card" id="sendBox"><h3>Odoslanie majstrovi</h3>
+<p class="hint" style="margin:0 0 6px">Odoslať môžeš iba raz. Spolu s výsledkami sa odošle aj záznam všetkých tvojich krokov a chýb.</p>
+<p class="hint" id="awayInfo" style="margin:0 0 12px"></p>
+<button class="btn pri" id="send">Odoslať výsledky</button>
+<div class="note" id="sendMsg" hidden style="margin-top:12px"></div>
+<div id="kodRow" hidden style="margin-top:12px;display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="hint" style="display:grid;gap:5px">Kód hodiny<input type="text" id="kodIn" autocomplete="off" style="width:160px;text-transform:uppercase"></label><button class="btn pri" id="kodBtn">Odoslať znova</button></div>
+</div>
+<div class="card" id="feedback" hidden></div>
+</section>
+<dialog id="dlg"></dialog>
+</main>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<script src="js/config.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/data/servis.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);const R=a=>a[Math.floor(Math.random()*a.length)];const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const ulozene=(el,t,k)=>{el.className="fb ok";el.textContent=t||"Odpoveď je uložená.";if(k){const b=document.createElement("button");b.className="btn pri nextp";el.append(document.createElement("br"),b);setNext(b,k)}};
+const TAB={k:"t1",z:"t2",b:"t3",d:"t4",w:"t6",x:"t7"},TORD=["t1","t2","t3","t4","t6","t7"];
+function setNext(b,k){let i=TORD.indexOf(TAB[k]),n="t5";for(let j=1;j<TORD.length;j++){const c=TORD[(i+j)%TORD.length],kk=Object.keys(TAB).find(x=>TAB[x]===c);if(!hot(kk)){n=c;break}}
+ const nb=document.querySelector(`#nav button[data-t="${n}"]`);b.textContent="Ďalej: "+(n==="t5"?"Výkaz a odoslanie":(nb.dataset.l||nb.textContent).replace(/^\d+\.\s*/,""));b.onclick=()=>ukaz(n)}
+function updNav(){document.querySelectorAll("#nav button[data-t]").forEach(b=>{if(!b.dataset.l)b.dataset.l=b.textContent;const k=Object.keys(TAB).find(x=>TAB[x]===b.dataset.t);if(!k)return;
+ const h=hotove(k),c=CNT[k];b.classList.toggle("hot",h>=c);b.innerHTML=`${b.dataset.l}<span class="tp">${h>=c?"hotové":h+"/"+c}</span>`})}
+const KB=SERVIS.KB.map(b=>({...b,c:b.c.map(x=>[x])}));
+const CPUS=SERVIS.CPUS;
+const GPUS=SERVIS.GPUS;
+const PSUS=SERVIS.PSUS;
+const BS=[
+ ["Ai Tweaker","expo","AMD EXPO",["Disabled","EXPO I (DDR5-6000 30-38-38-96)","EXPO II (DDR5-5600 28-34-34-89)"],"Disabled","Načíta z pamätí profil s vyššou rýchlosťou, ktorý výrobca pamätí otestoval. Bez neho bežia DDR5 pamäte na základnej rýchlosti 4800 MT/s."],
+ ["Ai Tweaker","pbo","Precision Boost Overdrive",["Auto","Disabled","Enabled"],"Auto","Automatické pretaktovanie procesora nad rámec výrobcu. Zvýši teplotu a spotrebu."],
+ ["Ai Tweaker","vcore","CPU Core Voltage",["Auto","Manual 1.300 V","Manual 1.400 V","Manual 1.500 V"],"Auto","Napätie procesora. Bez dôvodu sa nemení. Vyššie napätie znamená viac tepla a riziko poškodenia procesora."],
+ ["Advanced","svm","SVM Mode",["Disabled","Enabled"],"Disabled","Hardvérová virtualizácia procesora AMD (u Intelu sa volá VT-x). Potrebujú ju VirtualBox, VMware, Hyper-V aj WSL."],
+ ["Advanced","ftpm","AMD fTPM switch",["Disabled","AMD CPU fTPM"],"Disabled","TPM 2.0 zabudovaný v procesore. Bezpečnostný čip, ktorý vyžaduje Windows 11 a šifrovanie BitLocker."],
+ ["Advanced","rebar","Re-Size BAR Support",["Disabled","Auto"],"Disabled","Procesor môže naraz pristupovať k celej pamäti grafickej karty. V niektorých hrách pridá výkon. GPU-Z ho ukazuje ako Resizable BAR."],
+ ["Advanced","ac","Restore AC Power Loss",["Power Off","Power On","Last State"],"Power Off","Čo urobí počítač, keď sa po výpadku vráti prúd: ostane vypnutý, sám sa zapne, alebo sa vráti do stavu pred výpadkom."],
+ ["Advanced","igpu","Integrated Graphics",["Auto","Disabled","Force"],"Auto","Grafika zabudovaná v procesore. Pri Auto sa zapne, keď nie je vložená grafická karta."],
+ ["Advanced","led","Onboard LED",["Enabled","Disabled"],"Enabled","Podsvietenie a dekoratívne LED na základnej doske. Na funkciu počítača nemá vplyv."],
+ ["Monitor","cfan","CPU Fan Profile",["Standard","Silent","Turbo","Full Speed"],"Standard","Ako rýchlo sa točí ventilátor chladiča procesora podľa teploty. Silent je tichší, Turbo a Full Speed hlučnejšie."],
+ ["Monitor","sfan","Chassis Fan Profile",["Standard","Silent","Turbo","Full Speed"],"Standard","Profil ventilátorov v skrinke. Silent je tichší, Turbo a Full Speed hlučnejšie."],
+ ["Boot","fast","Fast Boot",["Enabled","Disabled"],"Enabled","Skráti štart počítača tým, že preskočí časť kontrol."],
+ ["Boot","csm","Launch CSM",["Disabled","Enabled"],"Disabled","Režim kompatibility so starými systémami (Legacy BIOS). Kým je zapnutý, Secure Boot nefunguje."],
+ ["Boot","sb","Secure Boot – OS Type",["Other OS","Windows UEFI mode"],"Other OS","Secure Boot povolí štart iba podpísaného systému. Windows 11 ho vyžaduje. Funguje iba pri vypnutom CSM."],
+ ["Boot","b1","Boot Option #1",["Windows Boot Manager (Samsung SSD 990 PRO)","UEFI: Kingston DataTraveler 3.0","UEFI: Realtek PXE (sieťová karta)"],"Windows Boot Manager (Samsung SSD 990 PRO)","Z ktorého zariadenia sa počítač pokúsi naštartovať ako prvé."]];
+const BTAB=["Main","Ai Tweaker","Advanced","Monitor","Boot","Exit"];
+const BT=SERVIS.BT;
+const bDef=tk=>Object.fromEntries(BS.map(s=>[s[1],(tk.def&&tk.def[s[1]])||s[4]]));
+const bRies=(x,set)=>{const tk=BT[x.t],d=bDef(tk),need=Object.keys(tk.need),chg=BS.filter(s=>set[s[1]]!==d[s[1]]).map(s=>s[1]);
+ return{tk,d,needOk:need.filter(k=>set[k]===tk.need[k]),needBad:need.filter(k=>set[k]!==tk.need[k]),extra:chg.filter(k=>!(k in tk.need)),ok:need.every(k=>set[k]===tk.need[k])&&chg.every(k=>k in tk.need)}};
+const bsN=k=>BS.find(s=>s[1]===k)[2];
+
+
+const DC=SERVIS.DC;
+
+/* ===== prihlásenie a uložený stav ===== */
+let ST=null;try{ST=JSON.parse(sessionStorage.getItem("pcd_start"))}catch(e){}
+if(!ST||!ST.profile){location.href="index.html";throw new Error("bez prihlásenia")}
+const SKEY="pcd_servis";let S=null;
+try{S=JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){}
+const WHO=[ST.profile.meno,ST.profile.priezvisko,ST.profile.trieda].map(x=>String(x||"").trim().toLowerCase()).join("|");
+let resumed=false;
+if(S&&S.pokus!==ST.pokus&&!S.sent&&S.who===WHO&&Date.now()-S.T0<6*3600e3){S.pokus=ST.pokus;resumed=true}
+if(!S||S.pokus!==ST.pokus){
+ const kO=shuf(KB.map((_,i)=>i)).map(i=>({i,c:shuf(KB[i].c.map((_,j)=>j))}));
+ const zO=[],zk=new Set();while(zO.length<5){const c=Math.floor(Math.random()*CPUS.length),g=Math.floor(Math.random()*GPUS.length);if(zk.has(c+"|"+g))continue;zk.add(c+"|"+g);zO.push({c,g})}
+ const bO=shuf(BT.map((_,i)=>i)).slice(0,6).map(t=>({t}));
+ const dO=shuf(DC.map((_,i)=>i)).map(i=>({i,o:shuf(DC[i].o.map((_,j)=>j))}));
+ S={pokus:ST.pokus,T0:Date.now(),LOG:[],sent:0,away:[0,0,0,0],kO,zO,bO,dO,k:[],z:[],b:[],d:[],cur:{k:0,z:0,b:0,d:0},dk:[]};
+}
+if(S.bO&&S.bO.length&&S.bO[0].t===undefined){S.bO=shuf(BT.map((_,i)=>i)).slice(0,6).map(t=>({t}));S.b=[];S.cur.b=0}
+if(!S.bv)S.bv=[];if(S.sent)pouziFB();
+S.who=WHO;
+const LOG=S.LOG;let T0=S.T0;
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}try{updNav()}catch(e){}};
+function log(cast,akcia,detail,ok){LOG.push({t:new Date().toISOString(),sec:Math.round((Date.now()-T0)/1000),cast,akcia,detail,ok:ok===undefined?"":ok?"áno":"nie"});save()}
+if(!LOG.length){log("Štart","prihlásenie",ST.profile.meno+" "+ST.profile.priezvisko+", "+ST.profile.trieda+(ST.startOk===false?" (kód sa nepodarilo overiť, bez internetu)":""));log("Štart","pridelené zadanie","servisné zákazky")}
+else if(!S.sent)log("Štart",resumed?"pokračoval po novom prihlásení":"pokračoval po obnovení stránky","");
+
+/* ===== hodnotenie ===== */
+const CN={k:"Kompatibilita",z:"Zdroj",b:"BIOS",d:"Oprava",w:"Stavba",x:"Setup"};
+if(!S.w||!S.w.done||S.w.v!==2)S.w={v:2,done:{},err:0,hint:0,rot:1+Math.floor(Math.random()*3)};
+const CNT={k:S.kO.length,z:S.zO.length,b:S.bO.length,d:S.dO.length,w:23,x:3};
+const MAX={k:CNT.k*6,z:CNT.z*2,b:CNT.b*2,d:CNT.d*10,w:23,x:12};
+const zRies=x=>{const c=CPUS[x.c],g=GPUS[x.g],tot=c[1]+g[1]+50;return{c,g,tot,need:Math.ceil(tot*1.3),best:PSUS.findIndex(p=>p[0]>=tot*1.3&&p[1]>=g[2])}};
+const dBody=t=>Math.max(2,10-Math.floor(Math.max(0,t-15)/10));
+function body(k){let p=0;
+ if(k==="k")S.k.forEach((a,n)=>{if(!a)return;const b=KB[S.kO[n].i];b.c.forEach((c,j)=>{if(a.sel.includes(j)===!!c[1])p++})});
+ if(k==="z")S.z.forEach((a,n)=>{if(!a)return;const r=zRies(S.zO[n]);p+=(a.w===r.tot)+(a.p===r.best)});
+ if(k==="b")S.b.forEach((a,n)=>{if(a&&bRies(S.bO[n],a.set).ok)p+=2});
+ if(k==="d")S.d.forEach((a,n)=>{if(a&&a.ans===DC[S.dO[n].i].a)p+=dBody(a.t)});
+ if(k==="w")p=Math.max(0,hotove("w")-S.w.err-S.w.hint);
+ if(k==="x")p=sxBody();
+ return p}
+const pl=(n,f)=>n===1?f[0]:n>=2&&n<=4?f[1]:f[2];
+function spr(k){
+ if(k==="k")return S.k.filter((a,n)=>a&&KB[S.kO[n].i].c.every((c,j)=>a.sel.includes(j)===!!c[1])).length;
+ if(k==="z")return S.z.filter((a,n)=>{if(!a)return 0;const r=zRies(S.zO[n]);return a.w===r.tot&&a.p===r.best}).length;
+ if(k==="b")return S.b.filter((a,n)=>a&&bRies(S.bO[n],a.set).ok).length;
+ if(k==="d")return S.d.filter((a,n)=>a&&a.ans===DC[S.dO[n].i].a).length;
+ if(k==="x")return hotove("x");return 0}
+const vyslT=k=>k==="w"?`${S.w.err} ${pl(S.w.err,["chyba","chyby","chýb"])}, ${S.w.hint} ${pl(S.w.hint,["nápoveda","nápovedy","nápoved"])}`:`správne ${spr(k)} z ${CNT[k]}`;
+const hotove=k=>k==="w"?Object.keys(S.w.done).filter(k=>k!=="esd").length:k==="x"?S.sx.o.filter(id=>S.sx.ok[id]).length:S[k].filter(Boolean).length,hot=k=>hotove(k)>=CNT[k];
+
+/* ===== navigácia ===== */
+const ukaz=t=>{document.querySelectorAll("#nav button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===t));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));if(t==="t5")vys();if(t==="t6")wStart();scrollTo(0,0)};
+document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>ukaz(b.dataset.t));
+const dalsi=(k,f)=>{if(S.cur[k]<CNT[k]-1){S.cur[k]++;save();f()}};
+
+/* 1 KOMPATIBILITA */
+$("#k_all").textContent=CNT.k;
+function kShow(){const n=S.cur.k,x=S.kO[n],b=KB[x.i],a=S.k[n];$("#k_n").textContent=n+1;$("#kT").textContent=b.t;$("#kZ").textContent=b.z;
+ $("#kS").innerHTML=b.s.map(s=>`<div class="spec"><b>${s[0]}</b>${s[1]}<br><span>${s[2]}</span></div>`).join("");
+ $("#kC").innerHTML=x.c.map(j=>`<label><input type="checkbox" data-j="${j}"${a&&a.sel.includes(j)?" checked":""}${a?" disabled":""}><span>${b.c[j][0]}</span></label>`).join("");
+ $("#kGo").hidden=!!a;$("#kNext").hidden=!a||n>=CNT.k-1;a?ulozene($("#kFb"),n>=CNT.k-1?"Odpoveď je uložená. Toto bola posledná zostava.":"",n>=CNT.k-1?"k":0):$("#kFb").className="fb"}
+$("#kGo").onclick=()=>{const n=S.cur.k;if(S.k[n])return;const b=KB[S.kO[n].i],sel=[...$("#kC").querySelectorAll("input:checked")].map(i=>+i.dataset.j);
+ S.k[n]={sel};
+ log(CN.k,"kontrola zostavy",`${b.t}: označil ${sel.length ? sel.map(j=>b.c[j][0]).join("; ") : "nič"}`);kShow()};
+$("#kNext").onclick=()=>dalsi("k",kShow);
+
+/* 2 ZDROJ */
+let zSel=null;
+function zShow(){const n=S.cur.z,r=zRies(S.zO[n]),a=S.z[n];zSel=a?a.p:null;$("#z_n").textContent=n+1;
+ $("#zB").innerHTML=`<tr><th>Diel</th><th>Údaj</th></tr><tr><td>Procesor</td><td>${r.c[0]}, najviac berie ${r.c[1]} W</td></tr><tr><td>Grafická karta</td><td>${r.g[0]}, berie ${r.g[1]} W, potrebuje ${r.g[2]}× 8-pin kábel</td></tr><tr><td>Ostatné</td><td>doska, pamäť, disky a ventilátory spolu 50 W</td></tr>`;
+ $("#zW").value=a?a.w:"";$("#zW").disabled=!!a;
+ $("#zP").innerHTML=PSUS.map((p,i)=>`<button data-i="${i}"${zSel===i?' class="on"':""}${a?" disabled":""}>${p[0]} W, ${p[1]}× 8-pin kábel pre grafickú kartu</button>`).join("");
+ $("#zP").querySelectorAll("button").forEach(b=>b.onclick=()=>{zSel=+b.dataset.i;$("#zP").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+ $("#zGo").hidden=!!a;$("#zNext").hidden=!a||n>=CNT.z-1;a?ulozene($("#zFb"),n>=CNT.z-1?"Odpoveď je uložená. Toto bola posledná zákazka.":"",n>=CNT.z-1?"z":0):$("#zFb").className="fb"}
+$("#zGo").onclick=()=>{const n=S.cur.z;if(S.z[n])return;const w=+$("#zW").value;
+ if(!w||zSel===null){$("#zFb").className="fb bad";$("#zFb").textContent="Vyplň odber a vyber zdroj.";return}
+ const r=zRies(S.zO[n]);S.z[n]={w,p:zSel};
+ log(CN.z,"výpočet odberu",`${r.c[0]} + ${r.g[0]}: napísal ${w} W`,w===r.tot);
+ log(CN.z,"výber zdroja",`vybral ${PSUS[zSel][0]} W, ${PSUS[zSel][1]}× 8-pin`,zSel===r.best);zShow()};
+$("#zNext").onclick=()=>dalsi("z",zShow);
+
+/* 3 BIOS */
+let bTab="Advanced",bOpen=null,bHelp=null;
+function bShow(){const n=S.cur.b,x=S.bO[n],tk=BT[x.t],a=S.b[n],d=bDef(tk);S.bv[n]=S.bv[n]||{...d};const v=a?a.set:S.bv[n];$("#b_n").textContent=n+1;
+ $("#bW").textContent=tk.w;$("#bT").textContent=tk.t;
+ const dram=v.expo.startsWith("EXPO I ")?"6000":v.expo.startsWith("EXPO II")?"5600":"4800",rpm={Standard:1250,Silent:820,Turbo:1650,"Full Speed":2350}[v.cfan];
+ const rows=bTab==="Main"?[["BIOS Version","1813"],["Processor","AMD Ryzen 7 7700"],["Total Memory","32768 MB"],["Memory Frequency",dram+" MT/s"],["System Language","English"]].map(r=>`<div class="brow ro"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")
+  :bTab==="Exit"?`<div class="brow act" data-a="def"><span>Load Optimized Defaults</span><b></b></div><div class="brow act" data-a="save"><span>Save Changes &amp; Reset</span><b></b></div><div class="brow act" data-a="disc"><span>Discard Changes</span><b></b></div>`
+  :(bTab==="Monitor"?`<div class="brow ro"><span>CPU Temperature</span><b>41 °C</b></div><div class="brow ro"><span>CPU Fan Speed</span><b>${rpm} RPM</b></div>`:"")+(bTab==="Boot"&&v.sb!=="Other OS"?`<div class="brow ro"><span>Secure Boot state</span><b>${v.csm==="Enabled"?"Disabled (CSM je zapnutý)":"Enabled"}</b></div>`:"")
+   +BS.filter(s=>s[0]===bTab).map(s=>`<div class="brow${bOpen===s[1]?" open":""}${v[s[1]]!==d[s[1]]?" chg":""}" data-k="${s[1]}"><span>${s[2]}</span><b>[${esc(v[s[1]])}]</b></div>${bOpen===s[1]&&!a?`<div class="bopts">${s[3].map(o=>`<button data-k="${s[1]}" data-o="${esc(o)}" class="${v[s[1]]===o?"on":""}">${esc(o)}</button>`).join("")}</div>`:""}`).join("");
+ const hs=BS.find(s=>s[1]===bHelp);
+ $("#bios").innerHTML=`<div class="bhead"><b>UEFI BIOS Utility</b><span>BENCH X670-ATX · AMD Ryzen 7 7700 · DDR5 ${dram} MT/s</span></div>
+ <div class="btabs">${BTAB.map(t=>`<button data-t="${t}" class="${t===bTab?"on":""}">${t}</button>`).join("")}</div>
+ <div class="bbody"><div class="blist">${rows}</div><div class="bhelp">${hs?`<b>${hs[2]}</b><p>${hs[5]}</p>`:bTab==="Exit"?"<p>Ulož zmeny a reštartuj, alebo vráť nastavenia späť.</p>":"<p>Klikni na položku. Tu sa zobrazí, čo robí.</p>"}</div></div>
+ <div class="bfoot"><span>Zmenené položky sú zvýraznené</span><span>F10 Uložiť a reštartovať</span></div>`;
+ $("#bios").querySelectorAll(".btabs button").forEach(b=>b.onclick=()=>{bTab=b.dataset.t;bOpen=null;bHelp=null;bShow()});
+ $("#bios").querySelectorAll(".brow[data-k]").forEach(r=>r.onclick=()=>{bHelp=r.dataset.k;bOpen=bOpen===r.dataset.k?null:r.dataset.k;bShow()});
+ $("#bios").querySelectorAll(".bopts button").forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=b.dataset.o;if(S.b[n])return;if(v[k]!==o){v[k]=o;log(CN.b,"zmena v BIOS-e",`${bsN(k)}: ${o}`)}bOpen=null;save();bShow()});
+ $("#bios").querySelectorAll(".brow.act").forEach(r=>r.onclick=()=>{if(S.b[n])return;const q=r.dataset.a;if(q==="save")return bUloz();if(q==="def"||q==="disc"){S.bv[n]={...d};log(CN.b,"vrátil nastavenia",q==="def"?"Load Optimized Defaults":"Discard Changes");save();bShow()}});
+ $("#bGo").hidden=!!a;$("#bNext").hidden=!a||n>=CNT.b-1;a?ulozene($("#bFb"),n>=CNT.b-1?"Nastavenie je uložené. Toto bola posledná zákazka.":"Nastavenie je uložené.",n>=CNT.b-1?"b":0):$("#bFb").className="fb"}
+async function bUloz(){const n=S.cur.b;if(S.b[n]||$("#dlg").open)return;const d=bDef(BT[S.bO[n].t]),v=S.bv[n],ch=BS.filter(s=>v[s[1]]!==d[s[1]]);
+ const r=await dialog("Uložiť zmeny a reštartovať?",ch.length?"<p>Zmenené položky:</p><ul style=\"padding-left:18px\">"+ch.map(s=>`<li>${s[2]}: ${esc(d[s[1]])} → <b style="color:#e6edf3">${esc(v[s[1]])}</b></li>`).join("")+"</ul>":"<p>Nič si nezmenil.</p>",[["ok","Uložiť",1],["x","Späť"]]);
+ if(r!=="ok")return;S.b[n]={set:{...v}};log(CN.b,"uložil BIOS",ch.map(s=>`${s[2]}: ${v[s[1]]}`).join(", ")||"bez zmien");bOpen=null;save();bShow()}
+$("#bGo").onclick=bUloz;
+addEventListener("keydown",e=>{if(e.key==="F10"&&$("#t3").classList.contains("on")){e.preventDefault();bUloz()}});
+$("#bNext").onclick=()=>{bTab="Advanced";bHelp=null;dalsi("b",bShow)};
+
+/* 4 OPRAVA */
+$("#d_all").textContent=CNT.d;
+function dShow(){const n=S.cur.d,x=S.dO[n],c=DC[x.i],a=S.d[n],kk=S.dk[n]=S.dk[n]||[];const t=kk.reduce((s,j)=>s+c.k[j][1],0);
+ $("#d_n").textContent=n+1;$("#d_t").textContent=t;$("#dT").textContent=c.t;
+ $("#dR").textContent=kk.map(j=>`> ${c.k[j][0]}: ${c.k[j][2]}`).join("\n");
+ $("#dK").innerHTML=c.k.map((k,j)=>`<button data-j="${j}"${kk.includes(j)?' class="done"':""}>${k[0]} (${k[1]} min)</button>`).join("");
+ $("#dK").querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(S.d[n])return;const i=kk.indexOf(j);if(i>=0){kk.splice(i,1);log(CN.d,"zrušil kontrolu",c.k[j][0])}else{kk.push(j);log(CN.d,"kontrola",c.k[j][0])}save();dShow()});
+ $("#dO").innerHTML=x.o.map(j=>`<button data-j="${j}"${a&&a.ans===j?' class="on"':""}${a?" disabled":""}>${c.o[j]}</button>`).join("");
+ $("#dO").querySelectorAll("button").forEach(b=>b.onclick=async()=>{if(S.d[n])return;if(!kk.length){$("#dFb").className="fb bad";$("#dFb").textContent="Najprv urob aspoň jednu kontrolu.";return}
+  const j=+b.dataset.j;if(await dialog("Vybrať túto príčinu?",`<p><b style="color:#e6edf3">${esc(c.o[j])}</b></p><p>Príčinu vyberáš iba raz, potom sa už nedá zmeniť.</p>`,[["ok","Vybrať",1],["x","Späť"]])!=="ok"||S.d[n])return;S.d[n]={ans:j,v:c.o[j],t};log(CN.d,"príčina poruchy",`${c.o[j]} (čas ${t} min)`);dShow()});
+ $("#dNext").hidden=!a||n>=CNT.d-1;a?ulozene($("#dFb"),n>=CNT.d-1?"Odpoveď je uložená. Toto bol posledný prípad.":"",n>=CNT.d-1?"d":0):$("#dFb").className="fb"}
+$("#dNext").onclick=()=>dalsi("d",dShow);
+
+
+/* 5 ZAPOJENIE */
+const wHot=()=>!!S.w.done.on;
+window.W3API={st:()=>S.w,save,locked:()=>!!S.sent,log:(a,d,ok)=>log(CN.w,a,d,ok),upd:()=>{vys();const b=$("#b3Next");b.hidden=!wHot();if(wHot())setNext(b,"w")}};
+$("#b3How").onclick=()=>dialog("Ako na to",`<ul style="padding-left:18px;margin:0">
+<li>Na stole máš antistatickú podložku so základnou doskou a dielmi, vedľa stojí prázdna skrinka.</li>
+<li>Postupuj ako v servise: osaď dosku na stole, vlož ju do skrinky, namontuj zvyšok, zapoj káble a zapni počítač.</li>
+<li>Diel alebo kábel vyber v zozname alebo kliknutím na stole, potom klikni na miesto, kam patrí. Názov miesta uvidíš, keď naň prejdeš myšou.</li>
+<li>Záleží na poradí aj na tom, či je diel správne otočený. Zlý krok sa počíta ako chyba a hneď sa dozvieš prečo.</li>
+<li>Nápoveda ukáže, kam patrí vybraný diel. Zapíše sa do výkazu.</li>
+<li>Ťahaním myšou otáčaš pohľad, kolieskom približuješ, pravým tlačidlom posúvaš. V vráti pohľad, R otočí procesor, Esc zruší výber.</li></ul>`,[["ok","Rozumiem",1]]);
+function wStart(){if(window.stavba3d){$("#b3Load").hidden=true;window.stavba3d.start()}}
+
+/* 6 SETUP PRE ZÁKAZNÍKA (ceny orientačne podľa Alzy) */
+const PER={
+ mon:{n:"Monitor",items:[["m0","žiadny",0],["m1","Philips 241V8L · 24\" Full HD, 75 Hz, VA",89,{in:24,res:1080,hz:75}],["m2","AOC 24G2SPU · 24\" Full HD, 165 Hz, IPS",139,{in:24,res:1080,hz:165}],["m3","Dell P2425H · 24\" Full HD, 100 Hz, IPS, stojan s nastavením výšky",189,{in:24,res:1080,hz:100,erg:1}],["m4","LG 27GR75Q · 27\" QHD, 165 Hz, IPS",249,{in:27,res:1440,hz:165}],["m5","ASUS ROG Strix XG259QNS · 24,5\" Full HD, 380 Hz, IPS",279,{in:24.5,res:1080,hz:380}],["m6","Dell UltraSharp U2724D · 27\" QHD, 120 Hz, IPS, 100 % sRGB, továrenská kalibrácia, stojan s nastavením výšky",399,{in:27,res:1440,hz:120,erg:1,farby:1}]]},
+ kb:{n:"Klávesnica",items:[["k1","Logitech K120 · membránová, kábel",12,{}],["k2","Logitech MX Keys S · tichá, bezdrôtová",109,{ticha:1}],["k3","HyperX Alloy Origins Core · mechanická, bez numerickej časti (TKL)",79,{mech:1,tkl:1}],["k4","Razer BlackWidow V4 · mechanická, plná veľkosť, makro klávesy",169,{mech:1}]]},
+ ms:{n:"Myš",items:[["s1","Logitech B100 · kancelárska, kábel",9,{}],["s2","Logitech MX Master 3S · ergonomická, tichá, bezdrôtová",99,{erg:1,ticha:1}],["s3","Logitech G Pro X Superlight 2 · herná, 60 g, bezdrôtová",149,{hra:1,lahka:1}],["s4","Razer DeathAdder Essential · herná, kábel",25,{hra:1}]]},
+ pad:{n:"Podložka",items:[["p0","žiadna",0],["p1","Malá látková podložka · cca 25 × 20 cm",8,{}],["p2","Veľká podložka XL · 90 × 40 cm, myš aj klávesnica",25,{xl:1}]]},
+ aud:{n:"Zvuk",items:[["a0","nič",0],["a1","Logitech H390 · USB headset s mikrofónom",30,{head:1}],["a2","HyperX Cloud III · herný headset",99,{head:1,hra:1}],["a3","Rode NT-USB Mini · USB mikrofón",99,{mic:1}],["a4","Shure MV7+ · mikrofón USB/XLR",279,{mic:1}]]},
+ cam:{n:"Webkamera",items:[["c0","žiadna",0],["c1","Logitech C270 · 720p, 30 fps",25,{res:720,fps:30}],["c2","Logitech C920 · 1080p, 30 fps",69,{res:1080,fps:30}],["c3","Elgato Facecam MK.2 · 1080p, 60 fps",159,{res:1080,fps:60}]]}};
+const SLOT=[["mon1","mon","Monitor 1 (hlavný)"],["mon2","mon","Monitor 2"],["kb","kb"],["ms","ms"],["pad","pad"],["aud","aud"],["cam","cam"]];
+const pi=(c,id)=>PER[c].items.find(x=>x[0]===id);
+const SZ=[
+ {id:"st",short:"Streamer",t:"Hrá a streamuje na Twitchi. Chce dva monitory: hlavný na hranie aspoň 144 Hz, druhý na chat môže byť lacnejší. K tomu mechanickú klávesnicu, hernú myš, veľkú podložku, samostatný mikrofón (nie headset) a webkameru, ktorá ide plynulo, teda 60 fps.",budget:700,
+  ch:x=>[[x.m1&&x.m1[3].hz>=144,"Hlavný monitor nie je dosť rýchly na hry."],[!!x.m2,"Chýba druhý monitor."],[x.kb[3].mech,"Klávesnica nie je mechanická."],[x.ms[3].hra,"Myš nie je herná."],[x.pad[3]&&x.pad[3].xl,"Zákazník chcel veľkú podložku."],[x.aud[3]&&x.aud[3].mic,"Na stream chce samostatný mikrofón."],[x.cam[3]&&x.cam[3].fps>=60,"Webkamera nejde plynulo."]]},
+ {id:"uc",short:"Účtovníčka",t:"Celý deň pracuje v tabuľkách a niekoľkokrát denne má videohovor v Teams. Chce dva rovnaké monitory s nastaviteľnou výškou, lebo ju bolí krk. V kancelárii sedí s kolegyňou, takže klávesnica a myš musia byť tiché. Na hovory potrebuje headset a webkameru aspoň 1080p.",budget:700,
+  ch:x=>[[!!x.m1&&!!x.m2&&x.m1[0]===x.m2[0],"Chce dva rovnaké monitory."],[x.m1&&x.m1[3].erg&&x.m2&&x.m2[3].erg,"Monitory nemajú nastaviteľnú výšku."],[x.kb[3].ticha,"Klávesnica nie je tichá."],[x.ms[3].ticha,"Myš nie je tichá."],[x.aud[3]&&x.aud[3].head,"Na hovory chce headset."],[x.cam[3]&&x.cam[3].res>=1080,"Webkamera má nízke rozlíšenie."]]},
+ {id:"gr",short:"Grafička",t:"Upravuje fotky pre e-shop, takže farby na monitore musia sedieť s tlačou. Stačí jej jeden 27\" monitor s vysokým rozlíšením. Myš chce ergonomickú, lebo pracuje celý deň, a klávesnicu tichú. Kameru ani zvuk nepotrebuje.",budget:650,
+  ch:x=>[[x.m1&&x.m1[3].farby,"Monitor nemá presné farby (sRGB, kalibrácia)."],[x.m1&&x.m1[3].in>=27&&x.m1[3].res>=1440,"Chcela 27\" s vyšším rozlíšením."],[!x.m2,"Druhý monitor nechcela."],[x.ms[3].erg,"Myš nie je ergonomická."],[x.kb[3].ticha,"Klávesnica nie je tichá."],[!x.cam[3]&&!x.aud[3],"Kameru ani zvuk nechcela."]]},
+ {id:"sk",short:"Školská učebňa",t:"Škola vybavuje učebňu a toto je jedno pracovisko z dvadsiatich. Stačí jeden monitor Full HD, obyčajná klávesnica a myš na kábel, nič navyše. Všetko čo najlacnejšie, rozpočet je 120 € na pracovisko.",budget:120,
+  ch:x=>[[!!x.m1&&!x.m2,"Má byť jeden monitor."],[!x.cam[3]&&!x.aud[3],"Kameru ani zvuk nechceli."],[x.tot<=110,"Dalo by sa to kúpiť lacnejšie."]]},
+ {id:"es",short:"Esport hráč",t:"Hrá súťažne strieľačky, takže chce monitor aspoň 240 Hz. Klávesnicu mechanickú, ale menšiu bez numerickej časti, aby mal viac miesta na myš. Myš čo najľahšiu a veľkú podložku. Na komunikáciu s tímom potrebuje herný headset.",budget:650,
+  ch:x=>[[x.m1&&x.m1[3].hz>=240,"Monitor nemá aspoň 240 Hz."],[!x.m2,"Druhý monitor nechcel."],[x.kb[3].mech&&x.kb[3].tkl,"Klávesnica nie je mechanická TKL."],[x.ms[3].lahka,"Myš nie je ľahká."],[x.pad[3]&&x.pad[3].xl,"Chcel veľkú podložku."],[x.aud[3]&&x.aud[3].head&&x.aud[3].hra,"Chcel herný headset."]]}];
+if(!S.sx)S.sx={o:shuf(SZ.map(z=>z.id)).slice(0,3),cur:0,sel:{},ok:{},tries:{},last:{}};
+const sxPrice=s=>SLOT.reduce((a,[k,c])=>a+((s[k]&&pi(c,s[k]))?pi(c,s[k])[2]:0),0);
+const sxHot=()=>S.sx.o.every(id=>S.sx.ok[id]);
+const sxBody=()=>S.sx.o.reduce((a,id)=>a+(S.sx.ok[id]?Math.max(1,5-(S.sx.tries[id]||1)):0),0);
+function sxCheck(z,s){const e=[];SLOT.forEach(([k,c,n])=>{if(!s[k])e.push("Nie je vybrané: "+(n||PER[c].n)+".")});if(e.length)return e;
+ const g=(k,c)=>{const it=pi(c,s[k]);return it&&it[2]?it:null};const x={m1:g("mon1","mon"),m2:g("mon2","mon"),kb:pi("kb",s.kb),ms:pi("ms",s.ms),pad:[0,0,0,g("pad","pad")&&g("pad","pad")[3]],aud:[0,0,0,g("aud","aud")&&g("aud","aud")[3]],cam:[0,0,0,g("cam","cam")&&g("cam","cam")[3]],tot:sxPrice(s)};
+ if(!x.m1)e.push("Hlavný monitor chýba.");else z.ch(x).forEach(([ok,t])=>{if(!ok)e.push(t)});
+ if(x.tot>z.budget)e.push(`Prekročený rozpočet: ${x.tot} € z ${z.budget} €.`);return e}
+function sxShow(){const X=S.sx,z=SZ.find(q=>q.id===X.o[X.cur]),s=X.sel[z.id]=X.sel[z.id]||{},done=!!X.ok[z.id];
+ $("#sx").innerHTML=`<div class="orders">${X.o.map((id,i)=>{const q=SZ.find(w=>w.id===id);return `<button data-i="${i}" class="${i===X.cur?"on":""}">Zákazka ${i+1}<b>${q.short}</b><span>${X.ok[id]?"odovzdaná":"rozpočet "+q.budget+" €"}</span></button>`}).join("")}</div>
+ <div class="card"><h3>${z.short}</h3><p style="margin:0 0 8px;line-height:1.55">${z.t}</p><p class="mono" style="margin:0">Rozpočet: ${z.budget} €</p></div>
+ <div class="card" style="display:grid;gap:16px">${SLOT.map(([k,c,n])=>`<div><b style="display:block;margin-bottom:6px">${n||PER[c].n}</b><div class="pcards">${PER[c].items.filter(it=>!(k==="mon1"&&!it[2])).map(it=>{const [nm,sp]=it[1].split(" · "),lab=it[2]?nm:{mon2:"Bez druhého monitora",pad:"Bez podložky",aud:"Bez zvuku",cam:"Bez webkamery"}[k]||nm;
+  return `<button data-k="${k}" data-c="${c}" data-v="${it[0]}" class="${s[k]===it[0]?"on":""}"${done?" disabled":""}><b>${esc(lab)}</b>${sp?`<span>${esc(sp)}</span>`:""}<i>${it[2]} €</i></button>`}).join("")}</div></div>`).join("")}
+ <div style="display:flex;justify-content:space-between"><span class="hint">Spolu</span><b class="mono">${sxPrice(s)} € z ${z.budget} €</b></div>
+ <div style="display:flex;gap:10px;align-items:center"><button class="btn pri" id="sxGo"${done?" disabled":""}>Odovzdať zákazku</button><span class="hint">Pokusy: ${X.tries[z.id]||0}</span></div>
+ ${sxHot()?'<button class="btn pri nextp" id="sxNext" style="justify-self:start"></button>':""}${done?'<div class="fb ok">Zákazník návrh prijal.</div>':X.last[z.id]?`<div class="fb bad"><b>Zákazník návrh neprijal.</b>${X.last[z.id].map(t=>"<br>• "+esc(t)).join("")}</div>`:""}</div>`;
+ if($("#sxNext"))setNext($("#sxNext"),"x");
+ $("#sx").querySelectorAll(".orders button").forEach(b=>b.onclick=()=>{X.cur=+b.dataset.i;save();sxShow()});
+ $("#sx").querySelectorAll(".pcards button").forEach(el=>el.onclick=()=>{if(done)return;s[el.dataset.k]=el.dataset.v;const it=pi(el.dataset.c,el.dataset.v);log("Setup",z.short,`${el.dataset.k}: ${it?it[1]:"nič"}`);save();sxShow()});
+ const go=$("#sxGo");if(go)go.onclick=()=>{if(X.ok[z.id])return;const e=sxCheck(z,s);X.tries[z.id]=(X.tries[z.id]||0)+1;X.last[z.id]=e;if(!e.length)X.ok[z.id]=1;
+  log("Setup",z.short,e.length?e.join(" "):`odovzdaná, ${sxPrice(s)} €`,!e.length);save();sxShow()}}
+
+/* ===== dozor: odchody zo stránky, vložený a skopírovaný text ===== */
+let awayAt=null;const A=S.away;
+function goneAway(){if(S.sent||awayAt)return;awayAt=Date.now()}
+function cameBack(){if(!awayAt)return;const s=Math.round((Date.now()-awayAt)/1000);awayAt=null;if(s<1)return;A[0]++;A[1]+=s;log("Dozor","opustil stránku","mimo stránky "+s+" s",false);updAway()}
+document.addEventListener("visibilitychange",()=>document.hidden?goneAway():cameBack());
+addEventListener("blur",()=>setTimeout(()=>{const a=document.activeElement;if(document.hidden||!a||a.tagName!=="SELECT")goneAway()},0));
+addEventListener("focus",cameBack);
+document.addEventListener("paste",e=>{if(S.sent)return;const x=((e.clipboardData&&e.clipboardData.getData("text"))||"").trim().slice(0,60);A[2]++;log("Dozor","vložil text (Ctrl+V)",((e.target&&e.target.id)||"stránka")+": "+x,false);updAway()});
+document.addEventListener("copy",()=>{if(S.sent)return;const x=String(getSelection()||"").trim().replace(/\s+/g," ").slice(0,80);if(!x)return;A[3]++;log("Dozor","skopíroval text (Ctrl+C)",x,false);updAway()});
+function updAway(){$("#awayInfo").textContent=(A[0]?`Odchody zo stránky: ${A[0]}× (spolu ${A[1]} s)`:"Odchody zo stránky: 0")+(A[2]?` · Vložený text: ${A[2]}×`:"")+(A[3]?` · Skopírovaný text: ${A[3]}×`:"")+(A[4]?` · Nástroje pre vývojárov: ${A[4]}×`:"")}
+/* nástroje pre vývojárov: pri otvorenej konzole sa stránka zastaví na debugger, podľa oneskorenia sa to zistí */
+let devOpen=false;
+setInterval(()=>{if(S.sent)return;const t=performance.now();Function("debugger")();const open=performance.now()-t>150;
+ if(open&&!devOpen){A[4]=(A[4]||0)+1;log("Dozor","otvoril nástroje pre vývojárov (F12)","",false);updAway()}devOpen=open},1500);
+document.addEventListener("keydown",e=>{const k=e.key.toUpperCase();if(S.sent)return;
+ if(k==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C","K"].includes(k))||(e.ctrlKey&&k==="U")){e.preventDefault();log("Dozor","skúsil otvoriť nástroje pre vývojárov",e.key+(e.ctrlKey?" + Ctrl":"")+(e.shiftKey?" + Shift":""),false)}},true);
+document.addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("beforeunload",e=>{if(!S.sent&&LOG.length>3&&!odhlasujem){e.preventDefault();e.returnValue=""}});
+
+/* ===== výkaz ===== */
+function dialog(nadpis,html,tl){return new Promise(res=>{const d=$("#dlg");d.innerHTML=`<h2>${nadpis}</h2><div class="hint" style="line-height:1.55">${html}</div><div style="display:flex;gap:10px;margin-top:16px">${tl.map(x=>`<button class="btn${x[2]?" pri":""}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+ d.querySelectorAll("button").forEach(b=>b.onclick=()=>{d.close();res(b.dataset.v)});d.onclose=()=>res("");d.showModal()})}
+const stav=k=>hot(k)?"hotové":hotove(k)?`${hotove(k)} z ${CNT[k]}`:"nezačaté";
+const vysl=k=>S.sent?vyslT(k):"po odoslaní";
+function vys(){
+ $("#rName").textContent=`${ST.profile.meno} ${ST.profile.priezvisko}, ${ST.profile.trieda}`;
+ $("#rDate").textContent=(S.sent?"Odoslané ":"Vyplnené ")+new Date(S.sent||Date.now()).toLocaleString("sk-SK",{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+ $("#rGrid").innerHTML=Object.keys(CN).map(k=>`<div><span>${CN[k]}</span><b>${hotove(k)}/${CNT[k]}</b></div>`).join("")+`<div><span>Čas</span><b>${Math.round(((S.sent||Date.now())-T0)/60000)} min</b></div>`;
+ $("#rTable").innerHTML="<tr><th>Časť</th><th>Stav</th><th>Výsledok</th></tr>"+Object.keys(CN).map(k=>`<tr><td>${CN[k]}</td><td>${stav(k)}</td><td class="mono">${vysl(k)}</td></tr>`).join("");
+ updAway()}
+function feedback(){const li=(c,x)=>`<li class="${c}">${x}</li>`,ok=b=>b?"ok":"bad";let h="";
+ h+=`<div><h3>Kompatibilita: ${vyslT("k")}</h3><ul>`+S.kO.map((x,n)=>{const b=KB[x.i],a=S.k[n];if(!a)return li("bad",`${esc(b.t)}: neodovzdané.`);
+  return `<li><b>${esc(b.t)}</b><ul>`+b.c.map((c,j)=>{const on=a.sel.includes(j),dobre=on===!!c[1];return(on||c[1]||!dobre)?li(ok(dobre),`${esc(c[0])}: ${c[1]?"áno, je to problém":"nie je to problém"}${dobre?"":on?" (označil si)":" (prehliadol si)"}. ${esc(c[2])}`):""}).join("")+"</ul></li>"}).join("")+"</ul></div>";
+ h+=`<div><h3>Zdroj: ${vyslT("z")}</h3><ul>`+S.zO.map((x,n)=>{const r=zRies(x),a=S.z[n];if(!a)return li("bad",`${r.c[0]} + ${r.g[0]}: neodovzdané.`);
+  return li(ok(a.w===r.tot&&a.p===r.best),`${r.c[0]} + ${r.g[0]}: odber ${a.w} W${a.w===r.tot?"":` (správne ${r.tot} W)`}, zdroj ${PSUS[a.p][0]} W${a.p===r.best?"":` (správne ${PSUS[r.best][0]} W, treba aspoň ${r.need} W a ${r.g[2]}× 8-pin)`}.`)}).join("")+"</ul></div>";
+ h+=`<div><h3>BIOS: ${vyslT("b")}</h3><ul>`+S.bO.map((x,n)=>{const a=S.b[n],tk=BT[x.t],nm=`${tk.w}: ${tk.t}`;if(!a)return li("bad",esc(nm)+" Neodovzdané.");const r=bRies(x,a.set);
+  return `<li><b>${esc(nm)}</b><ul>`+Object.keys(tk.need).map(k=>li(ok(a.set[k]===tk.need[k]),`${bsN(k)} má byť ${esc(tk.need[k])}${a.set[k]===tk.need[k]?"":` (nastavil si ${esc(a.set[k])})`}.`)).join("")+r.extra.map(k=>li("bad",`${bsN(k)}: zmenil si na ${esc(a.set[k])}, hoci to zákazka nechcela.`)).join("")+"</ul></li>"}).join("")+"</ul></div>";
+ h+=`<div><h3>Oprava: ${vyslT("d")}</h3><ul>`+S.dO.map((x,n)=>{const c=DC[x.i],a=S.d[n],kr=c.t.slice(0,70)+"…";if(!a)return li("bad",`${esc(kr)} neodovzdané.`);
+  return li(ok(a.ans===c.a),`${esc(kr)} ${a.ans===c.a?`správne (čas ${a.t} min).`:`nesprávne. Príčina: ${esc(c.o[c.a])}.`} ${esc(c.e)}`)}).join("")+"</ul></div>";
+ h+=`<div><h3>Stavba počítača: ${vyslT("w")}</h3><ul>${li(wHot()?"ok":"bad",wHot()?"Počítač je postavený a zapnutý.":`Hotových ${hotove("w")} z ${CNT.w} krokov.`)}${li(S.w.err?"bad":"ok",`Chyby: ${S.w.err}.`)}${li(S.w.hint?"bad":"ok",`Nápovedy: ${S.w.hint}.`)}</ul></div>`;
+ h+=`<div><h3>Setup pre zákazníka: ${vyslT("x")}</h3><ul>${S.sx.o.map(id=>{const q=SZ.find(w=>w.id===id),tr=S.sx.tries[id]||0;return S.sx.ok[id]?li("ok",`${q.short}: prijatá, pokusov ${tr}.`):li("bad",`${q.short}: neprijatá (pokusov ${tr}).`)+(S.sx.last[id]||[]).map(x=>li("bad",esc(x))).join("")}).join("")}</ul></div>`;
+ h+=`<div><h3>Odchody zo stránky</h3><ul>${li(A[0]?"bad":"ok",A[0]?`Stránku si opustil ${A[0]}× (spolu ${A[1]} s).`:"Stránku si počas práce neopustil.")}</ul></div>`;
+ $("#feedback").hidden=false;$("#feedback").innerHTML=`<div class="fbhead"><div><h3 style="margin:0">Spätná väzba</h3><p class="hint" style="margin:4px 0 0">Ostane tu, kým sa neodhlásiš. Ak si ju chceš nechať, ulož ju ako PDF.</p></div><div class="noprint" style="display:flex;gap:10px"><button class="btn pri" id="fbPrint">Uložiť ako PDF / vytlačiť</button><button class="btn" id="fbOut">Odhlásiť sa</button></div></div><div class="fbl">${h}</div>`;
+ $("#fbPrint").onclick=()=>print();$("#fbOut").onclick=()=>$("#odhl").click()}
+// po odoslaní server vráti správne odpovede k úlohám, ktoré žiak mal; až potom sa dá vyhodnotiť a zobraziť spätná väzba
+function pouziFB(){const F=S&&S.fb;if(!F)return;
+ (F.KB||[]).forEach((c,n)=>{if(c)KB[S.kO[n].i]={...KB[S.kO[n].i],c:c.c}});
+ (F.DC||[]).forEach((c,n)=>{if(!c)return;const d=DC[S.dO[n].i];d.a=d.o.indexOf(c.a);d.e=c.e});
+ (F.BT||[]).forEach((need,n)=>{if(need)BT[S.bO[n].t].need=need})}
+function odoslane(sprava){const m=$("#sendMsg");m.hidden=false;m.className="note ok";m.textContent=sprava;$("#sendBox").hidden=true;document.body.classList.add("sent");vys();feedback();ukaz("t5")}
+async function odoslat(){const m=$("#sendMsg");if(S.sent)return;m.hidden=false;$("#kodRow").hidden=true;
+ if(typeof ENDPOINT==="undefined"||!ENDPOINT){m.className="note bad";m.textContent="Odosielanie ešte nie je nastavené. Povedz to majstrovi.";return}
+ $("#send").disabled=true;m.className="note";m.textContent="Odosielam…";log("Odoslanie","odoslanie","");
+ const P=ST.profile,suhrn=Object.keys(CN).map(k=>`${CN[k]}: ${stav(k)}`+("kzbd".includes(k)?"":`, ${vyslT(k)}`)).join(" | ")+(A[4]?` | Nástroje pre vývojárov: ${A[4]}×`:"");
+ const d={akcia:"odovzdanie",...P,pokus:ST.pokus,kod:ST.kod,rezim:ST.rezim,zaciatok:new Date(T0).toISOString(),koniec:new Date().toISOString(),minut:Math.round((Date.now()-T0)/60000),
+  zostavy:hotove("x"),montaz_hotova:wHot(),montaz_chyby:S.w.err,bios:"",bios_spolu:CNT.k+CNT.z+CNT.b,servis:"",servis_spolu:CNT.d,
+  app:"servis",tok:ST.tok||"",raw:{kO:S.kO,k:S.k,zO:S.zO,z:S.z,bO:S.bO,b:S.b,dO:S.dO,d:S.d,dk:S.dk,sx:{o:S.sx.o,sel:S.sx.sel}},stavba:{hotove:hotove("w"),chyby:S.w.err},
+  chyby_spolu:LOG.filter(l=>l.ok==="nie"&&l.cast!=="Dozor").length,odchody:A[0],odchody_s:A[1],vlozene:A[2],kopie:A[3],start_overeny:ST.startOk,suhrn,kroky:LOG};
+ try{const r=await (await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)})).json();
+  if(r.ok){S.sent=Date.now();S.fb=(r.fb&&r.fb.servis)||null;pouziFB();save();odoslane("Výsledky sú odoslané majstrovi. Nižšie vidíš spätnú väzbu.");return}
+  LOG.pop();save();$("#send").disabled=false;m.className="note bad";
+  if(r.chyba==="kod"){m.textContent="Kód hodiny nesedí. Opýtaj sa majstra na správny kód, napíš ho nižšie a odošli znova.";$("#kodRow").hidden=false;$("#kodIn").value=ST.kod||"";$("#kodIn").focus()}
+  else m.textContent=(r.sprava||"Odoslanie zlyhalo.")+" Skús to znova alebo zavolaj majstra."}
+ catch(e){LOG.pop();save();$("#send").disabled=false;m.className="note bad";m.textContent="Odoslanie zlyhalo, výsledky ešte nie sú u majstra. Skontroluj internet a skús znova. Tvoja práca ostáva uložená v tomto prehliadači."}}
+$("#send").onclick=async()=>{if(S.sent)return;const nh=Object.keys(CN).filter(k=>!hot(k));
+ if(nh.length&&await dialog("Odoslať aj nedokončenú prácu?",`<p>Tieto časti ešte nemáš hotové:</p><ul>${nh.map(k=>`<li><b>${CN[k]}</b> – ${stav(k)}</li>`).join("")}</ul><p>Odoslať môžeš iba raz. Potom už nič nezmeníš.</p>`,[["x","Späť k práci",1],["ok","Odoslať aj tak"]])!=="ok")return;odoslat()};
+$("#kodBtn").onclick=()=>{ST.kod=$("#kodIn").value.trim().toUpperCase();sessionStorage.setItem("pcd_start",JSON.stringify(ST));odoslat()};
+let odhlasujem=false;
+$("#odhl").onclick=async()=>{if(!S.sent&&await dialog("Odhlásiť sa?","<p>Neodoslaná práca sa stratí a ďalší žiak začne odznova.</p>",[["x","Zostať",1],["ok","Odhlásiť sa"]])!=="ok")return;
+ odhlasujem=true;localStorage.removeItem(SKEY);sessionStorage.removeItem("pcd_start");location.href="index.html"};
+
+kShow();zShow();bShow();dShow();updNav();sxShow();vys();save();
+if(S.sent){pouziFB();odoslane("Výsledky sú odoslané majstrovi.")}
+
+window.wStart=wStart;
+/* kalkulačka pri zdroji */
+let cE="";const cShow=h=>{$("#cV").textContent=(cE||"0").replace(/\*/g,"×").replace(/\//g,"÷").replace(/\./g,",");if(h!==undefined)$("#cH").textContent=h};
+function cKey(k){if(k==="C"){cE="";return cShow("")}if(k==="B"){cE=cE.slice(0,-1);return cShow()}
+ if(k==="="){if(!/^[\d+\-*/().]+$/.test(cE))return;let v;try{v=Function("return ("+cE+")")()}catch(e){return cShow("chyba")}if(!isFinite(v))return cShow("chyba");const h=cE.replace(/\*/g,"×").replace(/\//g,"÷")+" =";cE=String(Math.round(v*1e6)/1e6);return cShow(h.replace(/\./g,","))}
+ if(cE.length<40){cE+=k;cShow()}}
+document.querySelectorAll(".ckeys button").forEach(b=>b.onclick=()=>cKey(b.dataset.c));
+document.addEventListener("keydown",e=>{if(!$("#t2").classList.contains("on")||e.target.tagName==="INPUT")return;const m={Enter:"=",Backspace:"B",Escape:"C",",":"."};const k=m[e.key]||e.key;if(/^[\d+\-*/().=CB]$/.test(k)){e.preventDefault();cKey(k)}});
+})();
+</script><script type="module">import * as m from "./js/stavba3d.js";window.stavba3d=m;if(document.querySelector("#t6").classList.contains("on"))wStart();</script>
+</body></html>

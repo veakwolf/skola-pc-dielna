@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montáž a diagnostika PC – PC Dielňa</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+header{display:flex;align-items:center;gap:18px;padding:14px 24px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;flex:1}header h1 span{color:#ff7a2f}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button,.btn{font:600 15px inherit;padding:9px 14px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+nav button.on,.btn.pri{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
+nav button .d{display:inline-block;width:8px;height:8px;border-radius:50%;background:#30363d;margin-left:8px;vertical-align:middle}
+nav button .d.ok{background:#3fb950}
+main{max-width:1180px;margin:0 auto;padding:24px}
+section{display:none}section.on{display:block}
+h2{margin:0 0 6px;font-size:28px}.sub{color:#8b949e;margin:0 0 20px;line-height:1.5}
+.cols{display:grid;grid-template-columns:1fr 360px;gap:20px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px 20px}
+.card h3{margin:0 0 10px;font-size:18px}.card p,.card li{line-height:1.55;color:#c9d1d9}
+.card ul,.card ol{margin:0;padding-left:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.k{color:#ff7a2f;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #30363d;padding:6px 8px;text-align:left;vertical-align:top}th{color:#8b949e;font-weight:600}
+code,.mono{font-family:Consolas,monospace}
+.seg{font:700 64px Consolas,monospace;color:#f85149;background:#000;border:2px solid #30363d;border-radius:8px;padding:6px 18px;letter-spacing:6px;text-shadow:0 0 10px #f85149;display:inline-block}
+.leds{display:flex;gap:14px;margin-top:10px}.leds span{font:12px Consolas,monospace;color:#8b949e;display:flex;align-items:center;gap:6px}
+.leds i{width:12px;height:12px;border-radius:50%;background:#30363d;display:inline-block}.leds i.r{background:#f85149;box-shadow:0 0 8px #f85149}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opts button{text-align:left;font:15px inherit;padding:10px 12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.opts button:hover{border-color:#ff7a2f}.opts button.ok{background:#132a1b;border-color:#3fb950}.opts button.bad{background:#2d1416;border-color:#f85149}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;line-height:1.5;display:none}.fb.ok{display:block;background:#132a1b;border:1px solid #3fb950}.fb.bad{display:block;background:#2d1416;border:1px solid #f85149}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chk button{font:14px inherit;padding:7px 11px;border-radius:7px;border:1px dashed #30363d;background:#0d1117;color:#c9d1d9;cursor:pointer}
+.chk button.done{border-style:solid;border-color:#58a6ff;color:#58a6ff}
+.res{font:13px Consolas,monospace;color:#8b949e;white-space:pre-wrap;margin-top:8px}
+.score{display:flex;gap:10px;margin-bottom:14px}.score div{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:6px 12px;font-size:13px;color:#8b949e}.score b{color:#ff7a2f;font-size:18px;margin-right:4px}
+svg{width:100%;height:auto;display:block}
+.hot{cursor:pointer}.hot rect,.hot path{transition:all .2s}.hot:hover .hr{stroke:#ff7a2f!important;fill:rgba(255,122,47,.12)!important}#fp .hot:hover rect:first-child,#io .hot:hover *{stroke:#ff7a2f}
+.cabs{display:flex;flex-direction:column;gap:6px}.cabs button{text-align:left;font:14px inherit;padding:8px 10px;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.cabs button.sel{border-color:#ff7a2f;background:#3a2414}.cabs button.done{opacity:.4;text-decoration:line-through;cursor:default}
+.q{font-size:20px;margin:4px 0 10px}
+.yn{display:flex;gap:10px}.yn button{flex:1;font:700 17px inherit;padding:12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.list li{margin-bottom:6px}
+.hint{color:#8b949e;font-size:14px}
+</style></head><body>
+<header><h1>Montáž PC, <span>diagnostika a opravy</span></h1>
+<nav id="nav">
+<button data-t="t0" class="on">0. Učivo</button>
+<button data-t="t1">1. Montáž<span class="d" id="d1"></span></button>
+<button data-t="t2">2. Kabeláž<span class="d" id="d2"></span></button>
+<button data-t="t3">3. Diagnostická karta<span class="d" id="d3"></span></button>
+<button data-t="t4">4. Kombinácie<span class="d" id="d4"></span></button>
+<button data-t="t5">5. Porty<span class="d" id="d5"></span></button>
+<button data-t="t6">6. Úloha do zošita</button>
+</nav></header>
+<main>
+
+<!-- 0 UČIVO -->
+<section id="t0" class="on">
+<h2>Čo sa dnes naučíš</h2>
+<p class="sub">Najprv si prečítaj túto stranu. Keď niečomu nerozumieš počas úloh, vráť sa sem. Postupuj po záložkách zľava doprava.</p>
+<div class="g3">
+<div class="card"><h3>Bezpečnosť</h3><ul class="list">
+<li>Pred prácou <span class="k">odpoj napájací kábel</span> zo zdroja, nestačí vypnúť PC.</li>
+<li>Podrž tlačidlo zapnutia pár sekúnd, vybijú sa kondenzátory.</li>
+<li>Uzemni sa (antistatický náramok alebo dotyk kovovej skrinky). Statika (ESD) zničí čip a nevidíš to.</li>
+<li>Diely drž za okraje, nie za kontakty a čipy.</li></ul></div>
+<div class="card"><h3>Diely a ich úloha</h3><ul class="list">
+<li><b>CPU</b> – počíta. Sedí v pätici (AM5, LGA1700…).</li>
+<li><b>Chladič</b> – odvádza teplo z CPU, potrebuje teplovodivú pastu.</li>
+<li><b>RAM</b> – pracovná pamäť. DDR4 a DDR5 sa nedajú zameniť.</li>
+<li><b>Základná doska</b> – spája všetko. Čipset a pätica určujú, čo pasuje.</li>
+<li><b>Zdroj (PSU)</b> – mení 230 V na 12 V, 5 V, 3,3 V.</li>
+<li><b>Disk</b> – SSD M.2 / SATA, HDD. <b>GPU</b> – obraz.</li></ul></div>
+<div class="card"><h3>Diagnostika</h3><ul class="list">
+<li><b>POST</b> = test po zapnutí, ktorý robí BIOS/UEFI.</li>
+<li><b>Diagnostická (POST) karta</b> sa zasunie do PCIe slotu a ukazuje dvojmiestny kód. Kde kód zastal, tam je problém.</li>
+<li>Mnoho dosiek má kód alebo LED (CPU, DRAM, VGA, BOOT) priamo na sebe.</li>
+<li>Kódy sa líšia podľa výrobcu BIOS-u. <span class="k">Vždy over v manuáli dosky.</span></li></ul></div>
+</div>
+<div class="g2" style="margin-top:16px">
+<div class="card"><h3>Postup montáže v skratke</h3><ol class="list">
+<li>Na podložke osadíš do dosky CPU, chladič (s pastou), RAM a M.2 SSD.</li>
+<li>Do skrinky dáš I/O krytku a distančné stĺpiky, potom dosku.</li>
+<li>Osadíš zdroj, disky, grafickú kartu.</li>
+<li>Zapojíš káble: 24-pin, 8-pin CPU, PCIe pre GPU, SATA, predný panel, ventilátory.</li>
+<li>Prvé zapnutie, POST, kontrola v BIOS-e.</li></ol></div>
+<div class="card"><h3>Demontáž</h3><p>Ide v opačnom poradí. Najprv vždy odpojiť napájanie a periférie. Káble odpájaj za konektor, nie za drôty. Pri 24-pin a PCIe najprv stlač západku. Skrutky si odkladaj podľa toho, odkiaľ sú.</p></div>
+</div>
+</section>
+
+<!-- 1 MONTÁŽ -->
+<section id="t1">
+<h2>Montáž a demontáž – poradie krokov</h2>
+<p class="sub">Klikaj na kroky v poradí, v akom ich robíš. Pri chybe uvidíš vysvetlenie. Prepni si medzi montážou a demontážou.</p>
+<div class="score"><div><b id="m1ok">0</b>správne</div><div><b id="m1er">0</b>chýb</div><button class="btn" id="mMon">Montáž</button><button class="btn" id="mDem">Demontáž</button></div>
+<div class="cols"><div class="card"><h3>Hotové kroky</h3><ol id="mDone" class="list"></ol><div id="mFb" class="fb"></div></div>
+<div class="card"><h3>Vyber ďalší krok</h3><div id="mPool" class="opts"></div></div></div>
+</section>
+
+<!-- 2 KABELÁŽ -->
+<section id="t2">
+<h2>Kabeláž – zapoj káble do dosky</h2>
+<p class="sub">Káble sú popísané tak, ako ich uvidíš na skutočnom zdroji a skrinke, nie názvom konektora. Vyber kábel vpravo a klikni na konektor, kam patrí. Na doske sú aj konektory, kam nepatrí nič z tvojich káblov. Popisy na doske sú malé ako na skutočnej doske (silkscreen).</p>
+<div class="score"><div><b id="c_ok">0</b>z <span id="c_all"></span> zapojené</div><div><b id="c_er">0</b>chýb</div></div>
+<div class="cols" style="grid-template-columns:1fr 330px"><div class="card" style="padding:10px"><svg id="board" viewBox="0 0 760 620"></svg><div id="cFb" class="fb"></div></div>
+<div class="card"><h3>Káble zo zdroja a skrinky</h3><div id="cabs" class="cabs"></div><div id="cInfo" class="res" style="margin-top:12px"></div></div></div>
+
+<div class="g2" style="margin-top:20px">
+<div class="card"><h3>Predný panel (F_PANEL) pin po pine</h3>
+<p class="hint" style="margin-top:0">Z prednej časti skrinky idú malé samostatné konektory. Vyber konektor a klikni na pin. Tlačidlá nemajú polaritu, LED áno (+ je zvyčajne farebný vodič, − biely alebo čierny). Rozloženie je podľa normy Intel, ktorú používa väčšina dosiek.</p>
+<svg id="fp" viewBox="0 0 420 220"></svg>
+<div class="chk" id="fpW"></div><div id="fpFb" class="fb"></div></div>
+<div class="card"><h3>Napätia a konektory</h3><p class="hint" style="margin-top:0">Odpovedz na otázky. Pri chybe si prečítaj vysvetlenie a skús znova.</p>
+<div id="nQ" class="q" style="font-size:17px"></div><div id="nO" class="opts"></div><div id="nFb" class="fb"></div>
+<div style="margin-top:10px"><button class="btn pri" id="nNext" style="display:none">Ďalšia</button></div>
+<div class="score" style="margin-top:12px"><div>otázka <b id="n_n">1</b>/<span id="n_all"></span></div><div><b id="n_er">0</b>chýb</div></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Farby vodičov v zdroji ATX</h3><table>
+<tr><th>Farba</th><th>Napätie</th><th>Na čo</th></tr>
+<tr><td><span style="color:#d29922">žltá</span></td><td>+12 V</td><td>CPU, grafika, ventilátory, motory diskov – najväčší odber</td></tr>
+<tr><td><span style="color:#f85149">červená</span></td><td>+5 V</td><td>USB, elektronika diskov</td></tr>
+<tr><td><span style="color:#ff7a2f">oranžová</span></td><td>+3,3 V</td><td>pamäte, čipset, SATA SSD</td></tr>
+<tr><td><span style="color:#a371f7">fialová</span></td><td>+5 V SB</td><td>pohotovostné napätie, je tam aj keď je PC vypnuté</td></tr>
+<tr><td><span style="color:#3fb950">zelená</span></td><td>PS_ON</td><td>spojením so zemou sa zdroj zapne</td></tr>
+<tr><td>čierna</td><td>GND</td><td>zem (0 V)</td></tr>
+<tr><td>šedá</td><td>PWR_OK</td><td>zdroj hlási doske, že napätia sú v poriadku</td></tr>
+</table></div>
+</section>
+
+<!-- 3 DIAGNOSTICKÁ KARTA -->
+<section id="t3">
+<h2>Diagnostika pomocou testovacej karty</h2>
+<p class="sub">Zákazník priniesol PC. Do slotu PCIe si zasunul diagnostickú kartu a zapol ho. Pozri kód, urob kontroly a až potom urči príčinu. Tabuľka kódov je vpravo (AMI BIOS, zjednodušená).</p>
+<div class="score"><div><b id="p_ok">0</b>vyriešené</div><div><b id="p_er">0</b>chýb</div><div>prípad <b id="p_n">1</b>/<span id="p_all"></span></div></div>
+<div class="cols"><div class="card">
+<p id="pTx" style="margin-top:0"></p>
+<div class="seg" id="pSeg">--</div>
+<div class="leds" id="pLed"></div>
+<h3 style="margin-top:16px">Kontroly</h3><div class="chk" id="pChk"></div><div class="res" id="pRes"></div>
+<h3 style="margin-top:16px">Príčina</h3><div class="opts" id="pOpt"></div><div id="pFb" class="fb"></div>
+<div style="margin-top:12px"><button class="btn pri" id="pNext" style="display:none">Ďalší prípad</button></div></div>
+<div class="card"><h3>Tabuľka kódov</h3><table>
+<tr><th>Kód</th><th>Význam</th></tr>
+<tr><td class="mono">00 / --</td><td>doska nespustila ani prvý krok: CPU, napájanie CPU (8-pin), zdroj</td></tr>
+<tr><td class="mono">10–2F</td><td>inicializácia pamäte prebieha (ak tu stojí, problém s RAM)</td></tr>
+<tr><td class="mono">53, 55</td><td>pamäť nenájdená / chyba pamäte</td></tr>
+<tr><td class="mono">62–6F</td><td>príprava systému a čipsetu</td></tr>
+<tr><td class="mono">92–99</td><td>inicializácia PCIe a zariadení</td></tr>
+<tr><td class="mono">A0–A7</td><td>hľadanie diskov (SATA, NVMe)</td></tr>
+<tr><td class="mono">B2</td><td>načítanie rozšírení (GPU, karty)</td></tr>
+<tr><td class="mono">D6</td><td>nenašlo sa výstupné zariadenie (grafika / monitor)</td></tr>
+<tr><td class="mono">D7</td><td>nenašla sa klávesnica (vstupné zariadenie)</td></tr>
+<tr><td class="mono">D9 / 99*</td><td>nie je z čoho bootovať (disk, systém)</td></tr>
+<tr><td class="mono">A2</td><td>zasekne sa pri disku – vadný alebo zle zapojený</td></tr>
+<tr><td class="mono">AA, A0 ustálené</td><td>POST hotový, odovzdané systému</td></tr>
+</table><p class="hint">* kódy sa líšia podľa výrobcu, na skutočnej doske vždy pozri manuál</p></div></div>
+</section>
+
+<!-- 4 KOMBINÁCIE -->
+<section id="t4">
+<h2>Kombinácie komponentov</h2>
+<p class="sub">Pasujú tieto diely spolu? Odpovedz Áno / Nie a prečítaj si vysvetlenie.</p>
+<div class="score"><div><b id="k_ok">0</b>správne</div><div><b id="k_er">0</b>chýb</div><div>otázka <b id="k_n">1</b>/<span id="k_all"></span></div></div>
+<div class="card"><div class="q" id="kQ"></div><div class="yn"><button data-v="1">Áno, pasuje</button><button data-v="0">Nie, nepasuje</button></div>
+<div id="kFb" class="fb"></div><div style="margin-top:12px"><button class="btn pri" id="kNext" style="display:none">Ďalšia</button></div></div>
+<div class="card" style="margin-top:16px"><h3>Na čo si dať pozor</h3><ul class="list">
+<li><b>Pätica</b> CPU a dosky musí byť rovnaká (AM5 – AM5, LGA1700 – LGA1700).</li>
+<li><b>RAM</b>: doska podporuje buď DDR4, alebo DDR5. Majú zárez na inom mieste.</li>
+<li><b>Formát</b>: ATX doska sa nezmestí do Mini-ITX skrinky. Menšia doska do väčšej skrinky ide.</li>
+<li><b>Zdroj</b>: musí mať dosť výkonu (W) a konektory pre GPU.</li>
+<li><b>Chladič</b>: musí podporovať päticu a zmestiť sa do skrinky (výška).</li>
+<li><b>Grafika</b>: CPU bez integrovanej grafiky (napr. Intel s „F“) potrebuje grafickú kartu.</li></ul></div>
+</section>
+
+<!-- 5 PORTY -->
+<section id="t5">
+<h2>Kontrola výstupných portov</h2>
+<p class="sub">Toto je zadný panel PC so základnou doskou a grafickou kartou. Klikni na port, ktorý sa pýta úloha.</p>
+<div class="score"><div><b id="o_ok">0</b>správne</div><div><b id="o_er">0</b>chýb</div><div>úloha <b id="o_n">1</b>/<span id="o_all"></span></div></div>
+<div class="cols"><div class="card"><svg id="io" viewBox="0 0 640 400"></svg></div>
+<div class="card"><h3>Úloha</h3><div class="q" id="oQ"></div><div id="oFb" class="fb"></div>
+<div style="margin-top:12px"><button class="btn pri" id="oNext" style="display:none">Ďalšia</button></div></div></div>
+</section>
+
+<!-- 6 ÚLOHA -->
+<section id="t6">
+<h2>Úloha do zošita / Wordu</h2>
+<p class="sub">Keď máš hotové časti 1–5 (bodky v menu sú zelené), urob túto úlohu. Odovzdáš ju podľa pokynov majstra.</p>
+<div class="g2">
+<div class="card"><h3>A. Postup montáže vlastnými slovami</h3><ol class="list">
+<li>Napíš postup montáže PC v 10 krokoch. Pri každom kroku napíš, na čo si dať pozor.</li>
+<li>Napíš, čo urobíš ako prvé pred demontážou a prečo.</li></ol></div>
+<div class="card"><h3>B. Kabeláž</h3><ol class="list">
+<li>Vypíš všetky káble zo zdroja, ktoré si zapájal v časti 2, a kam idú.</li>
+<li>Nakresli (rukou alebo v Skicári) piny predného panelu: PWR SW, RESET, HDD LED, Power LED. Označ + a −.</li></ol></div>
+<div class="card"><h3>C. Diagnostická karta</h3><ol class="list">
+<li>Vyber si 3 prípady z časti 3. Pre každý napíš: kód, čo znamená, aké kontroly si robil, aká bola príčina a ako ju opravíš.</li>
+<li>Prečo nestačí pozrieť iba kód a hneď meniť diel?</li></ol></div>
+<div class="card"><h3>D. Vlastná zostava</h3><ol class="list">
+<li>Navrhni PC do kancelárie: CPU, doska, RAM, disk, zdroj, skrinka. Pri každej dvojici napíš, prečo spolu pasujú (pätica, DDR, formát, výkon).</li>
+<li>Ku každému portu na zadnom paneli napíš, čo doň zapojíš.</li></ol></div>
+</div>
+<p class="hint" style="margin-top:14px">Výpočty a vyhľadávanie si môžeš overiť, ale text a nákres musia byť tvoje.</p>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));scrollTo(0,0)});
+const done=n=>$("#d"+n).classList.add("ok");
+const fb=(el,ok,t)=>{el.className="fb "+(ok?"ok":"bad");el.innerHTML=t};
+
+/* 1 MONTÁŽ */
+const MON=[
+["Odpojiť napájanie, uzemniť sa (náramok, skrinka)","Bez uzemnenia môže statika zničiť diely. Toto je vždy prvé."],
+["Osadiť CPU do pätice (trojuholník na trojuholník, bez tlaku)","CPU sa dáva do dosky ešte mimo skrinky, je tam lepší prístup."],
+["Naniesť pastu a pripevniť chladič CPU","Chladič ide hneď po CPU. Bez pasty sa CPU prehrieva."],
+["Zasunúť RAM do slotov (podľa manuálu, zvyčajne A2 a B2)","RAM sa ľahšie osádza, kým doska nie je v skrinke."],
+["Osadiť M.2 SSD do slotu na doske","M.2 býva pod chladičom alebo pod grafikou, preto skôr."],
+["Do skrinky dať I/O krytku a skontrolovať distančné stĺpiky","Krytka ide pred doskou, neskôr sa už nedá vložiť."],
+["Vložiť dosku do skrinky a priskrutkovať","Doska musí sedieť na stĺpikoch, inak hrozí skrat."],
+["Osadiť zdroj a SATA disky","Zdroj a disky pred zapájaním káblov."],
+["Zasunúť grafickú kartu do PCIe x16 a priskrutkovať","GPU ide pred zapájaním PCIe napájania."],
+["Zapojiť 24-pin, 8-pin CPU, PCIe, SATA, predný panel, ventilátory","Káble až keď sú všetky diely na mieste."],
+["Pripojiť monitor ku grafike, klávesnicu, sieťový kábel a zapnúť (POST)","Až na koniec prvé zapnutie a kontrola v BIOS-e."]];
+const DEM=[
+["Vypnúť systém, odpojiť napájací kábel a podržať tlačidlo zapnutia","Najprv bezpečnosť: bez prúdu a s vybitými kondenzátormi."],
+["Odpojiť monitor, klávesnicu, myš, sieť a ďalšie periférie","Periférie von, aby sa dalo so skrinkou pohnúť."],
+["Uzemniť sa a otvoriť bočnicu","Uzemnenie pred dotykom dielov."],
+["Odpojiť PCIe napájanie a vybrať grafickú kartu (západka slotu)","GPU zakrýva ostatné, ide prvá. Pozor na západku slotu."],
+["Odpojiť SATA káble a vybrať disky","Disky a ich káble pred doskou."],
+["Odpojiť predný panel, ventilátory, 24-pin a 8-pin CPU","Káble odpájaj za konektor, stlač západky."],
+["Odskrutkovať a vybrať základnú dosku","Doska až keď na nej nič nevisí."],
+["Vybrať zdroj zo skrinky","Zdroj môže ísť aj skôr, ale nikdy nie pred odpojením káblov."],
+["Na podložke vybrať RAM, chladič a CPU, staré pasty očistiť","Drobné diely z dosky až mimo skrinky."]];
+let mL=MON,mI=0,mOk=0,mEr=0,mDoneBoth=new Set();
+function mStart(l){mL=l;mI=0;$("#mDone").innerHTML="";$("#mFb").className="fb";mRender()}
+function mRender(){const left=shuf(mL.map((_,i)=>i).filter(i=>i>=mI));$("#mPool").innerHTML=left.map(i=>`<button data-i="${i}">${mL[i][0]}</button>`).join("")||'<p>Hotovo. Prepni na druhý postup.</p>';
+ $("#mPool").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===mI){$("#mDone").insertAdjacentHTML("beforeend",`<li>${mL[i][0]}</li>`);mI++;mOk++;fb($("#mFb"),1,mL[i][1]);if(mI===mL.length){mDoneBoth.add(mL);if(mDoneBoth.size===2)done(1)}mRender()}
+  else{mEr++;b.classList.add("bad");fb($("#mFb"),0,`Teraz to ešte nie je na rade. Najprv: <b>${mL[mI][0].split("(")[0]}</b>`)}
+  $("#m1ok").textContent=mOk;$("#m1er").textContent=mEr})}
+$("#mMon").onclick=()=>mStart(MON);$("#mDem").onclick=()=>mStart(DEM);mStart(MON);
+
+/* 2 KABELÁŽ */
+const NS="http://www.w3.org/2000/svg";
+function hdr(x,y,c,r,p,miss=[],vert=false){let s=`<rect x="${x-3}" y="${y-3}" width="${(vert?r:c)*p+4}" height="${(vert?c:r)*p+4}" rx="1.5" fill="#0a0a0a"/>`;let n=0;
+ for(let j=0;j<r;j++)for(let i=0;i<c;i++){n++;if(miss.includes(n))continue;const px=vert?x+j*p:x+i*p,py=vert?y+i*p:y+j*p;s+=`<rect x="${px+p*.2}" y="${py+p*.2}" width="${p*.45}" height="${p*.45}" fill="#d4b35a"/>`}return s}
+function molex(x,y,c,r,p,vert=false){let s=`<rect x="${x}" y="${y}" width="${(vert?r:c)*p+6}" height="${(vert?c:r)*p+6}" rx="2" fill="#e8e6df" stroke="#b9b5a8"/>`;
+ for(let j=0;j<r;j++)for(let i=0;i<c;i++){const px=x+3+(vert?j:i)*p,py=y+3+(vert?i:j)*p;s+=`<rect x="${px+1}" y="${py+1}" width="${p-2}" height="${p-2}" rx="${(i+j)%2?1:3}" fill="#2a2a2a"/>`}return s}
+const silk=(x,y,t,a="start")=>`<text x="${x}" y="${y}" fill="#b8c4bc" font-size="8.5" font-family="Consolas,monospace" text-anchor="${a}">${t}</text>`;
+// hotspoty: id -> [x,y,w,h,popis pri chybe]
+const HS={
+eps:[292,24,50,28,"EPS 8-pin (ATX12V) – napájanie procesora"],
+opt4:[350,24,30,28,"ATX12V 4-pin – druhé napájanie CPU, potrebné iba pri silných CPU a pretaktovaní"],
+cpufan:[294,86,42,16,"CPU_FAN – 4-pin konektor ventilátora chladiča CPU"],
+cpuopt:[294,108,42,16,"CPU_OPT – voliteľný konektor pre druhý ventilátor chladiča alebo pumpu vodného chladenia"],
+sysfan1:[426,30,42,16,"SYS_FAN1 – ventilátor skrinky"],
+atx:[434,150,40,128,"ATX_PWR 24-pin – hlavné napájanie dosky"],
+usb3:[436,288,34,100,"USB3_1 – 19-pinový interný USB 3 konektor"],
+sata:[424,398,50,82,"SATA6G_1–4 – dátové porty SATA"],
+m2:[112,292,160,20,"M.2 slot – sem ide NVMe SSD priamo, bez káblov"],
+pcie1:[36,350,70,16,"PCIe x1 – slot pre rozširujúce karty (sieťová, zvuková)"],
+hda:[38,556,62,30,"HD_AUDIO – zvuk z predného panelu"],
+sysfan2:[110,560,42,20,"SYS_FAN2 – druhý ventilátor skrinky"],
+tpm:[162,554,62,30,"TPM – modul pre šifrovanie (Windows 11), nie pre káble zo skrinky"],
+usb2:[234,556,62,30,"USB_E12 – 9-pinový interný USB 2.0 konektor"],
+clr:[306,560,30,20,"CLR_CMOS – prepojka na vymazanie BIOS-u, nič sa sem nezapája"],
+fpan:[370,556,64,30,"F_PANEL – predný panel (tlačidlá a LED)"],
+gpu:[690,40,46,26,"PCIe 8-pin na grafickej karte"],
+ssdP:[524,300,62,22,"SATA napájanie na disku (15 pinov)"],
+ssdD:[592,300,34,22,"SATA dáta na disku (7 pinov)"]};
+const CB=[
+{n:"Široký konektor 20+4 pinov, 24 vodičov (žlté, červené, oranžové, čierne, zelený, fialový)",t:["atx"],
+ i:"ATX 24-pin: hlavné napájanie dosky. Nesie +3,3 V, +5 V, +12 V, +5 V SB a signál PS_ON. Odnímateľná 4-pinová časť je kvôli starým doskám s 20 pinmi.",
+ w:{opt4:"4-pin ATX12V je pre procesor, nie pre dosku."}},
+{n:"Konektor 4+4 pinov, iba žlté a čierne vodiče, na kábli je nápis CPU",t:["eps"],
+ i:"EPS 8-pin: 4× +12 V a 4× GND iba pre procesor (cez VRM pri pätici). Bez neho PC nenabehne, diagnostická karta ukáže 00. Delí sa na 4+4 kvôli doskám, ktoré majú iba 4 piny.",
+ w:{gpu:"Pozor, toto je častá chyba. CPU 4+4 a PCIe 6+2 vyzerajú podobne, ale +12 V a GND sú na opačných miestach. Natlačením silou sa môže zničiť zdroj, doska alebo karta. Kľúče (tvar pinov) sú iné, nikdy netlač silou.",opt4:"Toto je správny druh konektora, ale hlavné napájanie CPU je 8-pinový EPS. 4-pin vedľa je voliteľný a nezapája sa namiesto 8-pin."}},
+{n:"Konektor 6+2 pinov, žlté a čierne vodiče, na kábli je nápis PCIe alebo VGA",t:["gpu"],
+ i:"PCIe 8-pin: do grafickej karty, dodá max. 150 W. Slot PCIe x16 dá ďalších 75 W. Karta s jedným 8-pin teda môže brať najviac 225 W.",
+ w:{eps:"Toto je PCIe kábel pre grafiku. Do dosky na CPU ide kábel s nápisom CPU. Zapojenie +12 V a GND je opačné."}},
+{n:"Plochý konektor v tvare L, 5 vodičov (žltý, červený, oranžový, 2× čierny)",t:["ssdP"],
+ i:"SATA napájanie: 15 pinov, prináša +12 V, +5 V a +3,3 V. SSD používa hlavne +5 V, HDD aj +12 V pre motor.",
+ w:{ssdD:"Tento port je užší, sú tam dáta (7 pinov). Napájanie je širší port."}},
+{n:"Tenký plochý kábel so 7 pinmi a kovovou západkou (červený)",t:["sata","ssdD"],
+ i:"SATA dátový kábel: 7 pinov, 2 diferenciálne páry + zem, 6 Gb/s. Zapojíš jeden koniec do dosky a druhý do disku (v ľubovoľnom poradí).",
+ w:{ssdP:"Napájací port je širší, 15 pinov. Dátový je užší, 7 pinov."}},
+{n:"Ventilátor chladiča procesora, 4 vodiče (čierny, žltý, zelený, modrý)",t:["cpufan"],
+ i:"4-pin PWM: GND, +12 V, otáčky (tach), PWM riadenie. Doska mení otáčky podľa teploty CPU. Keď nie je ventilátor na CPU_FAN, BIOS hlási CPU Fan Error.",
+ w:{cpuopt:"Fungovať by to síce mohlo, ale BIOS kontroluje CPU_FAN. Bez neho hlási CPU Fan Error a pri prehriatí neochráni CPU. CPU_OPT je pre druhý ventilátor alebo pumpu.",sysfan1:"SYS_FAN je pre skrinku. Ventilátor chladiča riadi doska podľa teploty CPU iba cez CPU_FAN.",sysfan2:"SYS_FAN je pre skrinku. Ventilátor chladiča patrí do CPU_FAN."}},
+{n:"Ventilátor skrinky, 3 vodiče (čierny, červený, žltý)",t:["sysfan1","sysfan2"],
+ i:"3-pin ventilátor (DC): GND, +12 V, otáčky. Nemá PWM, otáčky sa riadia napätím. Do 4-pin hlavičky sa zmestí, kľúč ho vedie správne.",
+ w:{cpufan:"CPU_FAN je pre chladič procesora. Ventilátor skrinky ide do SYS_FAN alebo CHA_FAN."}},
+{n:"Hrubý modrý kábel s veľkým konektorom 2 × 10 pinov (jeden chýba) z predného panelu",t:["usb3"],
+ i:"USB 3.x interný konektor: 19 pinov, obsluhuje 2 predné porty USB 3. Pri zasúvaní pozor na kľúč, piny sa ľahko ohnú.",
+ w:{usb2:"Toto je USB 2.0 hlavička s 9 pinmi. USB 3 kábel má 19 pinov a je oveľa väčší.",sata:"SATA porty sú pre disky."}},
+{n:"Malý konektor 2 × 5 so zaslepeným pinom vpravo dole, nápis USB",t:["usb2"],
+ i:"USB 2.0 interný konektor: 9 pinov, 2 porty (+5 V, D−, D+, GND pre každý). Chýbajúci pin je kľúč.",
+ w:{hda:"HD_AUDIO má tiež 2 × 5, ale chýbajúci pin je inde (8. pin). USB má zaslepený 10. pin.",tpm:"TPM je pre bezpečnostný modul.",fpan:"F_PANEL je pre tlačidlá a LED."}},
+{n:"Malý konektor 2 × 5, zaslepený pin v strede hornej rady, nápis HD AUDIO",t:["hda"],
+ i:"HD Audio (Intel HDA): slúchadlá a mikrofón na prednom paneli. Starý štandard AC'97 má iné zapojenie, používaj HD Audio.",
+ w:{usb2:"USB 2.0 má kľúč na 10. pine, HD Audio na 8. pine. Zlé zapojenie môže poškodiť zariadenie v USB porte."}},
+{n:"Zväzok malých konektorov: POWER SW, RESET SW, HDD LED +/−, POWER LED +/−",t:["fpan"],
+ i:"Predný panel: zapája sa po jednotlivých pinoch. Pokračuj v časti Predný panel pod doskou.",
+ w:{}}];
+let cSel=null,cEr=0,cDone=new Set(),cPart={};
+$("#c_all").textContent=CB.length;
+function drawBoard(){const H=(k,inner)=>{const[x,y,w,h]=HS[k];const ok=CB.some((c,i)=>cDone.has(i)&&c.t.includes(k))||(cPart[cSel]||[]).includes(k);return `<g class="hot" data-k="${k}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="transparent" stroke="${ok?"#3fb950":"transparent"}" stroke-width="2" class="hr"/></g>`};
+ let s=`<defs><pattern id="tr" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 9h7l4-4h7" stroke="#1d2a24" fill="none"/></pattern>
+ <linearGradient id="hs" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b6168"/><stop offset="1" stop-color="#33383e"/></linearGradient></defs>
+ <rect x="20" y="16" width="464" height="590" rx="6" fill="#151b18" stroke="#2c3a33"/><rect x="20" y="16" width="464" height="590" rx="6" fill="url(#tr)"/>
+ ${[[34,30],[470,30],[34,300],[470,300],[34,592],[470,592],[250,592]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#0d1117" stroke="#c9b26a" stroke-width="2"/>`).join("")}
+ <rect x="22" y="40" width="58" height="200" fill="#2b3036" stroke="#444b52"/>${silk(26,250,"REAR I/O")}
+ <rect x="96" y="36" width="190" height="40" rx="3" fill="url(#hs)"/>${[...Array(15)].map((_,i)=>`<line x1="${102+i*12}" y1="40" x2="${102+i*12}" y2="72" stroke="#262a2f"/>`).join("")}
+ <rect x="96" y="82" width="40" height="150" rx="3" fill="url(#hs)"/>${[...Array(11)].map((_,i)=>`<line x1="100" y1="${88+i*13}" x2="132" y2="${88+i*13}" stroke="#262a2f"/>`).join("")}
+ <rect x="150" y="96" width="126" height="126" fill="#3a3f45" stroke="#9aa1a8"/><rect x="164" y="110" width="98" height="98" fill="#24282d"/>
+ <rect x="174" y="120" width="78" height="78" fill="url(#tr)" stroke="#555"/><path d="M152 230h120" stroke="#c9cdd2" stroke-width="3"/>${silk(213,165,"LGA1700","middle")}
+ ${[360,376,392,408].map((x,i)=>`<rect x="${x}" y="136" width="10" height="208" fill="#1a1a1a" stroke="#555"/><rect x="${x-1}" y="130" width="12" height="8" fill="#888"/><rect x="${x-1}" y="342" width="12" height="8" fill="#888"/><line x1="${x+5}" y1="220" x2="${x+5}" y2="228" stroke="#151b18" stroke-width="10"/>`).join("")}
+ ${silk(356,362,"A1 A2 B1 B2")}
+ <rect x="30" y="264" width="290" height="16" fill="#1a1a1a" stroke="#a7adb4" stroke-width="2"/><rect x="74" y="268" width="4" height="8" fill="#151b18"/><rect x="318" y="262" width="12" height="20" fill="#555"/>${silk(32,258,"PCIEX16_1")}
+ <rect x="112" y="296" width="150" height="10" fill="#0d0d0d"/><circle cx="268" cy="301" r="5" fill="#c9b26a"/>${silk(112,320,"M.2_1 (PCIe 4.0 x4)")}
+ <rect x="40" y="354" width="62" height="10" fill="#1a1a1a" stroke="#666"/>${silk(40,348,"PCIEX1_1")}
+ <rect x="30" y="414" width="290" height="16" fill="#1a1a1a" stroke="#666"/>${silk(32,408,"PCIEX16_2 (x4)")}
+ <circle cx="270" cy="370" r="18" fill="#b8bec5" stroke="#6b7178"/>${silk(270,374,"CR2032","middle")}
+ <rect x="330" y="420" width="78" height="72" rx="4" fill="url(#hs)"/>${silk(369,505,"B760 PCH","middle")}
+ <rect x="40" y="456" width="26" height="26" fill="#111"/>${silk(40,500,"ALC897")}<path d="M26 446h290" stroke="#3a4a42" stroke-dasharray="3 3"/>
+ ${H("eps",hdr(296,30,4,2,10))}${silk(296,62,"ATX12V_8P")}
+ ${H("opt4",hdr(354,30,2,2,10))}${silk(352,62,"ATX12V_4P")}
+ ${H("cpufan",hdr(298,90,4,1,9))}${silk(340,99,"CPU_FAN")}
+ ${H("cpuopt",hdr(298,112,4,1,9))}${silk(340,121,"CPU_OPT")}
+ ${H("sysfan1",hdr(430,34,4,1,9))}${silk(430,58,"SYS_FAN1")}
+ ${H("atx",molex(436,152,12,2,10,true))}${silk(404,148,"ATX_24P")}
+ ${H("usb3",hdr(442,294,10,2,9,[20],true)+`<rect x="436" y="290" width="34" height="96" fill="none" stroke="#2f62b8" stroke-width="2"/>`)}${silk(420,398,"USB3_1")}
+ ${H("sata",[0,1,2,3].map(i=>`<path d="M428 ${402+i*19}h42v14h-42z" fill="#1a1a1a" stroke="#555"/><path d="M432 ${409+i*19}h30" stroke="#d4b35a" stroke-width="2"/>`).join(""))}${silk(424,494,"SATA6G_1-4")}
+ ${H("m2","")}${H("pcie1","")}
+ ${H("hda",hdr(42,560,5,2,11,[4]))}${silk(42,552,"HD_AUDIO")}
+ ${H("sysfan2",hdr(114,566,4,1,9))}${silk(114,560,"SYS_FAN2")}
+ ${H("tpm",hdr(166,560,5,2,11,[3]))}${silk(166,552,"TPM")}
+ ${H("usb2",hdr(238,560,5,2,11,[10]))}${silk(238,552,"USB_E12")}
+ ${H("clr",hdr(310,566,2,1,10))}${silk(306,560,"CLRCMOS")}
+ ${H("fpan",hdr(374,560,5,2,11,[10]))}${silk(374,552,"F_PANEL")}
+ <rect x="500" y="20" width="240" height="140" rx="6" fill="#1b1f24" stroke="#444b52"/><circle cx="560" cy="95" r="42" fill="#111" stroke="#333"/><circle cx="660" cy="95" r="42" fill="#111" stroke="#333"/>
+ <circle cx="560" cy="95" r="10" fill="#2b3036"/><circle cx="660" cy="95" r="10" fill="#2b3036"/>${silk(506,152,"GRAFICKÁ KARTA (osadená v PCIEX16_1)")}
+ ${H("gpu",molex(694,42,4,2,9))}
+ <rect x="500" y="200" width="240" height="160" rx="6" fill="#262b31" stroke="#555"/>${silk(510,220,"SSD 2,5\" SATA")}<rect x="520" y="230" width="200" height="56" fill="#1d2126"/>
+ ${H("ssdP",`<rect x="528" y="304" width="54" height="14" fill="#111" stroke="#666"/><path d="M532 311h46" stroke="#d4b35a" stroke-width="2"/>`)}
+ ${H("ssdD",`<rect x="596" y="304" width="26" height="14" fill="#111" stroke="#666"/><path d="M600 311h18" stroke="#d4b35a" stroke-width="2"/>`)}
+ ${silk(528,334,"POWER")}${silk(596,334,"DATA")}
+ <rect x="500" y="420" width="240" height="180" rx="6" fill="#16191d" stroke="#444b52"/><circle cx="620" cy="510" r="62" fill="#0d0f12" stroke="#333"/>${[...Array(8)].map((_,i)=>`<line x1="${620-60}" y1="${458+i*14}" x2="${680}" y2="${458+i*14}" stroke="#262a2f"/>`).join("")}
+ ${silk(506,438,"ZDROJ ATX 650 W 80+ Bronze")}`;
+ $("#board").innerHTML=s;$("#board").querySelectorAll(".hot").forEach(g=>g.onclick=()=>cPlug(g.dataset.k))}
+function drawCabs(){$("#cabs").innerHTML=CB.map((c,i)=>`<button data-i="${i}" class="${cDone.has(i)?"done":""}${cSel===i?" sel":""}">${c.n}</button>`).join("");
+ $("#cabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(cDone.has(i))return;cSel=i;drawCabs();drawBoard()})}
+function cPlug(k){if(cSel===null)return fb($("#cFb"),0,`Toto je <b>${HS[k][4]}</b>. Najprv vpravo vyber kábel.`);const c=CB[cSel];
+ if(c.t.includes(k)){cPart[cSel]=[...new Set([...(cPart[cSel]||[]),k])];
+  if(c.t.every(t=>cPart[cSel].includes(t))){cDone.add(cSel);fb($("#cFb"),1,`<b>Správne.</b>`);$("#cInfo").textContent=c.i;cSel=null}
+  else fb($("#cFb"),1,"Jeden koniec je zapojený. Kam ide druhý koniec?")}
+ else{cEr++;fb($("#cFb"),0,`<b>Sem nie.</b> ${c.w[k]||`Toto je ${HS[k][4]}.`}`)}
+ $("#c_ok").textContent=cDone.size;$("#c_er").textContent=cEr;chk2();drawBoard();drawCabs()}
+drawBoard();drawCabs();
+
+/* predný panel – Intel: 1 HDD+ 2 PLED+ 3 HDD− 4 PLED− 5 RST 6 PWR 7 RST 8 PWR 9 +5V 10 kľúč */
+const FPW=[["POWER SW",[6,8],"Tlačidlo zapnutia: piny 6 a 8. Tlačidlo nemá polaritu, môže byť otočené."],
+["RESET SW",[5,7],"Reset: piny 5 a 7, bez polarity."],
+["HDD LED +",[1],"HDD LED + je pin 1 (hore vľavo, často označený trojuholníkom alebo hrubou čiarou)."],
+["HDD LED −",[3],"HDD LED −: pin 3."],
+["POWER LED +",[2],"Power LED +: pin 2."],
+["POWER LED −",[4],"Power LED −: pin 4."]];
+const FPN={1:"HDD LED +",2:"PLED +",3:"HDD LED −",4:"PLED −",5:"RESET",6:"PWR SW",7:"RESET",8:"PWR SW",9:"+5 V (nezapája sa)",10:""};
+let fpSel=null,fpDone={},fpEr=0;
+function fpPos(n){const col=Math.floor((n-1)/2),row=n%2?1:0;return[80+col*62,row?140:70]}
+function drawFP(){let s=`<rect x="55" y="40" width="320" height="130" rx="6" fill="#0a0a0a"/>`;
+ for(let n=1;n<=10;n++){const[x,y]=fpPos(n);if(n===10){s+=`<text x="${x}" y="${y+4}" fill="#555" font-size="11" text-anchor="middle">kľúč</text>`;continue}
+  const used=Object.entries(fpDone).find(([k,v])=>v.includes(n));
+  s+=`<g class="hot" data-n="${n}"><rect x="${x-16}" y="${y-16}" width="32" height="32" rx="3" fill="${used?"#1d4a2b":"#1a1a1a"}" stroke="${used?"#3fb950":"#444"}"/><rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#d4b35a"/></g>
+  <text x="${x}" y="${row(n)}" fill="#8b949e" font-size="11" text-anchor="middle">${n}</text>${used?`<text x="${x}" y="${n%2?192:28}" fill="#3fb950" font-size="9.5" text-anchor="middle">${FPW[used[0]][0].replace(" SW","").replace(" LED","")}</text>`:""}`}
+ $("#fp").innerHTML=s+`<text x="60" y="214" fill="#8b949e" font-size="11">horná rada: párne piny 2–10, dolná rada: nepárne 1–9</text>`;
+ $("#fp").querySelectorAll(".hot").forEach(g=>g.onclick=()=>fpClick(+g.dataset.n));
+ $("#fpW").innerHTML=FPW.map((w,i)=>`<button data-i="${i}" class="${fpDone[i]?"done":""}" style="${fpSel===i?"border-color:#ff7a2f;color:#ff7a2f":""}">${w[0]}</button>`).join("");
+ $("#fpW").querySelectorAll("button").forEach(b=>b.onclick=()=>{fpSel=+b.dataset.i;drawFP()})}
+function row(n){return n%2?160:58}
+function fpClick(n){if(fpSel===null)return fb($("#fpFb"),0,"Najprv vyber konektor.");const w=FPW[fpSel];
+ if(w[1].includes(n)){fpDone[fpSel]=w[1];fb($("#fpFb"),1,`<b>Správne.</b> ${w[2]}`);fpSel=null}
+ else{fpEr++;let m=`Pin ${n} je <b>${FPN[n]}</b>.`;
+  if(w[0].includes("LED")&&FPW.some(x=>x[0].split(" ")[0]===w[0].split(" ")[0]&&x[1].includes(n)))m+=" Otočená polarita: LED je dióda, prepúšťa prúd iba jedným smerom, takže nebude svietiť. Nič sa nepokazí, ale treba ju otočiť.";
+  if(n===9)m+=" Na pine 9 je +5 V, nič sa sem nezapája.";fb($("#fpFb"),0,m)}
+ chk2();drawFP()}
+drawFP();
+
+/* napätia – kvíz */
+const NQ=[
+["Ktorý vodič v 24-pin konektore zapne zdroj, keď ho spojíš so zemou (test zdroja bez dosky)?",["zelený (PS_ON)","fialový (+5 V SB)","šedý (PWR_OK)","žltý (+12 V)"],0,"PS_ON je zelený. Spojením so zemou (čiernym) sa zdroj zapne. Tak sa testuje zdroj mimo PC."],
+["PC je vypnuté, ale myš svieti a cez USB sa nabíja mobil. Ktoré napätie to napája?",["+5 V SB (fialový)","+12 V (žltý)","+3,3 V (oranžový)","žiadne, je to batéria CMOS"],0,"Pohotovostné +5 V SB je aktívne vždy, keď je zdroj v zásuvke a zapnutý vypínač vzadu. Preto treba pred prácou zdroj odpojiť."],
+["Koľko W dá grafickej karte jeden 8-pin PCIe konektor podľa normy?",["150 W","75 W","300 W","50 W"],0,"6-pin = 75 W, 8-pin = 150 W, slot PCIe x16 = 75 W."],
+["Načo je štvrtý vodič vo ventilátore so 4 pinmi?",["PWM – doska ním riadi otáčky","druhé +12 V","zem pre LED","meranie teploty"],0,"Piny: GND, +12 V, tach (otáčky), PWM. Ventilátor s 3 pinmi PWM nemá."],
+["Prečo nesmieš zapojiť kábel CPU 4+4 do grafickej karty, aj keď by sa zasunul silou?",["+12 V a GND sú na opačných pinoch, hrozí skrat","grafika by išla pomalšie","nič by sa nestalo","CPU kábel má iné napätie, 5 V"],0,"Oba nesú +12 V, ale rozmiestnenie +12 V a GND je opačné. Kľúče sú inak, aby sa nedali zameniť."],
+["Ako sa líši USB 2.0 hlavička od HD Audio, keď obe majú 2 × 5 pinov?",["chýbajúci pin (kľúč) je na inom mieste","USB má 10 pinov, audio 9","farbou dosky","nijako, sú rovnaké"],0,"USB 2.0 má zaslepený 10. pin, HD Audio 8. pin. Zámena môže poškodiť zariadenie."],
+["Na čo slúži šedý vodič PWR_OK?",["zdroj hlási doske, že napätia sú stabilné","zapína zdroj","napája ventilátor zdroja","je to zem"],0,"Doska čaká na PWR_OK, až potom pustí procesor. Keď napätia nie sú v poriadku, PC sa nespustí."]];
+let nOrd=shuf(NQ.map((_,i)=>i)),nN=0,nEr=0,nLock=0,nFin=0;$("#n_all").textContent=NQ.length;
+function nShow(){nLock=0;const q=NQ[nOrd[nN]];$("#n_n").textContent=nN+1;$("#nQ").textContent=q[0];$("#nFb").className="fb";$("#nNext").style.display="none";
+ $("#nO").innerHTML=shuf(q[1].map((_,i)=>i)).map(i=>`<button data-i="${i}">${q[1][i]}</button>`).join("");
+ $("#nO").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(nLock)return;if(+b.dataset.i===q[2]){nLock=1;b.classList.add("ok");fb($("#nFb"),1,`<b>Správne.</b> ${q[3]}`);if(nN<NQ.length-1)$("#nNext").style.display="";else{nFin=1;chk2()}}
+  else{nEr++;b.classList.add("bad");fb($("#nFb"),0,`Nie. ${q[3]}`)}$("#n_er").textContent=nEr})}
+$("#nNext").onclick=()=>{nN++;nShow()};nShow();
+function chk2(){if(cDone.size===CB.length&&Object.keys(fpDone).length===FPW.length&&nFin)done(2)}
+
+/* 3 DIAGNOSTICKÁ KARTA */
+const PC=[
+{t:"Po zapnutí sa točia ventilátory, ale monitor je čierny. Zákazník vymieňal procesor.",c:"00",l:"CPU",
+ k:[["Kontrola 8-pin CPU","Konektor EPS 8-pin nie je zasunutý."],["Kontrola RAM","RAM sedí v slotoch."],["Kontrola monitora","Monitor je zapnutý, kábel v grafike."]],
+ o:["Nezapojené napájanie procesora (8-pin)","Pokazený monitor","Chýba operačný systém","Zlá RAM"],a:0,e:"Kód 00 a LED CPU: doska nespustí procesor. Najčastejšie chýba 8-pin CPU alebo je CPU zle osadený."},
+{t:"PC sa zapne, krátko pípa dookola, obraz nie je. Zákazník čistil počítač.",c:"55",l:"DRAM",
+ k:[["Kontrola RAM","Moduly nie sú dotlačené, jedna západka je otvorená."],["Kontrola 8-pin CPU","Zapojený."],["Kontrola grafiky","Karta sedí v slote."]],
+ o:["Zle zasunutá RAM","Vadný zdroj","Pokazená klávesnica","Prázdny disk"],a:0,e:"Kód 55 = pamäť nenájdená. Vybrať, očistiť kontakty a zasunúť RAM, kým nezacvaknú obe západky."},
+{t:"Ventilátory idú, kód na karte sa zastaví, monitor nič. V PC je grafická karta.",c:"D6",l:"VGA",
+ k:[["Kam je zapojený monitor","Monitor je zapojený do HDMI na základnej doske."],["Kontrola PCIe napájania","Grafika má zapojené napájanie."],["Kontrola RAM","V poriadku."]],
+ o:["Monitor zapojený do dosky namiesto grafickej karty","Vadný procesor","Chýba systém","Zlé SATA"],a:0,e:"D6 = nenašiel sa výstup obrazu. Keď je v PC grafická karta, integrovaný výstup na doske sa zvyčajne vypne. Monitor patrí do grafiky."},
+{t:"PC prejde testom, objaví sa logo a hláška, že nie je bootovacie zariadenie.",c:"D9",l:"BOOT",
+ k:[["Disk v BIOS-e","Disk sa v BIOS-e nezobrazuje."],["Kontrola SATA káblov","Dátový kábel SATA je odpojený od dosky."],["Kontrola RAM","V poriadku."]],
+ o:["Odpojený dátový kábel SATA k disku","Zlý procesor","Chýba 24-pin","Pokazený monitor"],a:0,e:"POST prebehol, ale nie je z čoho naštartovať. Disk nie je vidieť, lebo nemá dátový kábel."},
+{t:"Počítač sa nezapne vôbec. Žiadne ventilátory, žiadna LED, karta nesvieti.",c:"--",l:"",
+ k:[["Vypínač na zdroji","Kolískový vypínač na zdroji je v polohe 0."],["Kábel do zásuvky","Zapojený."],["Predný panel","PWR SW je zapojený."]],
+ o:["Vypnutý zdroj (vypínač vzadu)","Zlá RAM","Chýba grafika","Zlý disk"],a:0,e:"Keď nesvieti nič, ani karta, problém je pred doskou: zásuvka, kábel, vypínač na zdroji, zdroj."},
+{t:"PC sa zapne, svieti, ale kód na karte stojí pri disku a dlho nič.",c:"A2",l:"BOOT",
+ k:[["Disk v BIOS-e","Disk sa objaví iba niekedy."],["Zvuk disku","Starý HDD cvaká."],["Kontrola RAM","V poriadku."]],
+ o:["Poškodený pevný disk","Zlý monitor","Nezapojený ventilátor","Zlý predný panel"],a:0,e:"A2 = detekcia diskov. Cvakajúci HDD, ktorý sa raz objaví a raz nie, je vadný. Zálohovať a vymeniť."},
+{t:"Prejde POST, ale BIOS hlási chybu a PC sa po chvíli samo vypne.",c:"AA",l:"",
+ k:[["Hlásenie BIOS","CPU Fan Error!"],["Ventilátor chladiča","Netočí sa, kábel visí voľne."],["Teplota CPU v BIOS-e","Rýchlo stúpa nad 90 °C."]],
+ o:["Nezapojený ventilátor chladiča do CPU_FAN","Zlá RAM","Odpojená grafika","Chýba OS"],a:0,e:"Bez ventilátora sa CPU prehrieva a ochrana PC vypne. Zapojiť do CPU_FAN."},
+{t:"Nový počítač, CPU Intel Core i5-12400F, bez grafickej karty. Ventilátory idú, obraz nie je.",c:"D6",l:"VGA",
+ k:[["Typ procesora","Procesor s písmenom F nemá integrovanú grafiku."],["Kam je zapojený monitor","Do HDMI na doske."],["Kontrola RAM","V poriadku."]],
+ o:["Procesor bez integrovanej grafiky – treba grafickú kartu","Zlý zdroj","Chýba SATA","Zlá klávesnica"],a:0,e:"Model s F nemá iGPU, výstupy na doske preto nefungujú. Treba osadiť grafickú kartu."}];
+let pOrd=shuf(PC.map((_,i)=>i)),pN=0,pOk=0,pEr=0,pLock=0;$("#p_all").textContent=PC.length;
+function pShow(){const p=PC[pOrd[pN]];pLock=0;$("#p_n").textContent=pN+1;$("#pTx").textContent=p.t;$("#pSeg").textContent=p.c;
+ $("#pLed").innerHTML=["CPU","DRAM","VGA","BOOT"].map(x=>`<span><i class="${p.l===x?"r":""}"></i>${x}</span>`).join("");
+ $("#pRes").textContent="";$("#pFb").className="fb";$("#pNext").style.display="none";
+ $("#pChk").innerHTML=p.k.map((k,i)=>`<button data-i="${i}">${k[0]}</button>`).join("");
+ $("#pChk").querySelectorAll("button").forEach(b=>b.onclick=()=>{b.classList.add("done");$("#pRes").textContent+=`> ${p.k[b.dataset.i][0]}: ${p.k[b.dataset.i][1]}\n`});
+ const oo=shuf(p.o.map((_,i)=>i));$("#pOpt").innerHTML=oo.map(i=>`<button data-i="${i}">${p.o[i]}</button>`).join("");
+ $("#pOpt").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(pLock)return;if(!$("#pChk .done"))return fb($("#pFb"),0,"Najprv urob aspoň jednu kontrolu. Technik nemení diely naslepo.");
+  if(+b.dataset.i===p.a){b.classList.add("ok");pLock=1;pOk++;fb($("#pFb"),1,`<b>Správne.</b> ${p.e}`);if(pN<PC.length-1)$("#pNext").style.display="";else{done(3);$("#pFb").innerHTML+="<br><b>Všetky prípady vyriešené.</b>"}}
+  else{b.classList.add("bad");pEr++;fb($("#pFb"),0,"Nie. Pozri sa ešte raz na kód, LED a výsledky kontrol.")}
+  $("#p_ok").textContent=pOk;$("#p_er").textContent=pEr})}
+$("#pNext").onclick=()=>{pN++;pShow()};pShow();
+
+/* 4 KOMBINÁCIE */
+const KQ=[
+["AMD Ryzen 5 7600 (AM5) + doska B650 (AM5)",1,"Obe majú päticu AM5."],
+["Intel Core i5-13400 (LGA1700) + doska B650 (AM5)",0,"Intel a AMD majú rôzne pätice. LGA1700 potrebuje dosku s čipsetom Intel (B660, B760…)."],
+["Doska B650 (DDR5) + RAM 16 GB DDR4",0,"AM5 dosky podporujú iba DDR5. DDR4 má zárez inde, nedá sa zasunúť."],
+["Doska ATX + skrinka Midi Tower (ATX)",1,"Midi Tower je robená pre ATX dosky."],
+["Doska ATX + skrinka Mini-ITX",0,"ATX je oveľa väčšia ako Mini-ITX, nezmestí sa."],
+["Doska Micro-ATX + skrinka ATX",1,"Menšia doska do väčšej skrinky ide, stĺpiky sú na to pripravené."],
+["Grafika RTX 4070 (odporúča 650 W) + zdroj 400 W",0,"Zdroj je slabý. PC sa pod záťažou vypne alebo reštartuje."],
+["SSD M.2 NVMe + doska so slotom M.2 (PCIe)",1,"NVMe disk ide do M.2 slotu s podporou PCIe."],
+["Intel Core i5-12400F bez grafickej karty, monitor do HDMI na doske",0,"Procesory s F nemajú integrovanú grafiku. Bez grafickej karty nebude obraz."],
+["Chladič s držiakom iba pre AM4/AM5 + CPU Intel LGA1700",0,"Chladič musí podporovať päticu. Pre Intel treba iný držiak."],
+["2× RAM DDR5 do dosky so 4 slotmi DDR5",1,"Dva moduly sa dávajú do slotov podľa manuálu (zvyčajne A2 a B2) kvôli dvojkanálu."],
+["HDD 3,5\" SATA + doska bez portov SATA, iba M.2",0,"Bez SATA portu sa klasický disk nepripojí. Treba dosku so SATA alebo radič."]];
+let kOrd=shuf(KQ.map((_,i)=>i)),kN=0,kOk=0,kEr=0,kLock=0;$("#k_all").textContent=KQ.length;
+function kShow(){kLock=0;$("#k_n").textContent=kN+1;$("#kQ").textContent=KQ[kOrd[kN]][0];$("#kFb").className="fb";$("#kNext").style.display="none"}
+document.querySelectorAll(".yn button").forEach(b=>b.onclick=()=>{if(kLock)return;kLock=1;const q=KQ[kOrd[kN]],ok=+b.dataset.v===q[1];ok?kOk++:kEr++;
+ fb($("#kFb"),ok,`<b>${ok?"Správne.":"Nie."}</b> ${q[2]}`);$("#k_ok").textContent=kOk;$("#k_er").textContent=kEr;
+ if(kN<KQ.length-1)$("#kNext").style.display="";else{done(4);$("#kFb").innerHTML+=`<br><b>Hotovo: ${kOk} z ${KQ.length}.</b>`}});
+$("#kNext").onclick=()=>{kN++;kShow()};kShow();
+
+/* 5 PORTY */
+const PT={
+ps2:[60,60,34,34,"#a371f7","PS/2"],usb2:[60,110,34,22,"#c9d1d9","USB 2.0"],usb3:[60,145,34,22,"#58a6ff","USB 3.x"],usbc:[60,180,30,14,"#c9d1d9","USB-C"],
+rj45:[120,105,40,36,"#d29922","LAN RJ-45"],hdmiM:[120,60,48,18,"#8b949e","HDMI (doska)"],vga:[180,58,60,24,"#1f6feb","VGA (D-Sub)"],
+aGreen:[255,60,22,22,"#3fb950","audio zelený"],aPink:[255,95,22,22,"#f778ba","audio ružový"],aBlue:[255,130,22,22,"#58a6ff","audio modrý"],
+dp:[360,280,40,20,"#8b949e","DisplayPort"],hdmiG:[420,280,48,18,"#8b949e","HDMI (grafika)"],dvi:[490,276,80,26,"#e6edf3","DVI"]};
+const OQ=[
+["Kam zapojíš monitor, keď je v PC grafická karta? Klikni na HDMI.",["hdmiG"],"Pri grafickej karte sa monitor zapája do jej výstupov (dole), nie do dosky."],
+["Klikni na DisplayPort.",["dp"],"DisplayPort má jeden zrezaný roh. Býva hlavne na grafických kartách a monitoroch."],
+["Kam zapojíš sieťový (ethernetový) kábel?",["rj45"],"RJ-45 je LAN port, často s dvoma LED (link a aktivita)."],
+["Kam zapojíš slúchadlá alebo reproduktory?",["aGreen"],"Zelený jack = výstup zvuku (line out)."],
+["Kam zapojíš mikrofón?",["aPink"],"Ružový jack = mikrofón."],
+["Klikni na rýchly port USB 3.x pre externý disk.",["usb3"],"USB 3.x býva modrý (niekedy červený). USB 2.0 je čierny/biely a pomalší."],
+["Starý monitor má iba analógový modrý konektor s 15 pinmi. Kam ho zapojíš?",["vga"],"VGA (D-Sub) je analógový, modrý, 15 pinov v troch radoch."],
+["Klikni na port pre starú klávesnicu s okrúhlym konektorom.",["ps2"],"PS/2 je okrúhly. Fialový = klávesnica, zelený = myš, dvojfarebný = obe."],
+["Klikni na digitálny výstup s bielym konektorom a skrutkami, ktorý má grafika.",["dvi"],"DVI je biely, väčší, so skrutkami. Starší digitálny výstup."],
+["Ktorý port je obojstranný (dá sa zasunúť oboma stranami)?",["usbc"],"USB-C je oválny a symetrický."]];
+let oOrd=shuf(OQ.map((_,i)=>i)),oN=0,oOk=0,oEr=0,oLock=0;$("#o_all").textContent=OQ.length;
+function drawIO(){let s=`<rect x="40" y="40" width="270" height="180" rx="6" fill="#161b22" stroke="#8b949e"/><text x="44" y="34" fill="#8b949e" font-size="13">I/O panel základnej dosky</text>
+<rect x="340" y="260" width="250" height="60" rx="6" fill="#161b22" stroke="#8b949e"/><text x="344" y="252" fill="#8b949e" font-size="13">Grafická karta (PCIe)</text>`;
+ for(const k in PT){const[x,y,w,h,c]=PT[k];s+=`<g class="hot" data-k="${k}">${k.startsWith("a")&&w===22?`<circle cx="${x+11}" cy="${y+11}" r="10" fill="${c}" stroke="#0d1117" stroke-width="2"/><circle cx="${x+11}" cy="${y+11}" r="4" fill="#0d1117"/>`:k==="ps2"?`<circle cx="${x+17}" cy="${y+17}" r="16" fill="${c}"/><circle cx="${x+17}" cy="${y+17}" r="8" fill="#0d1117"/>`:k==="dp"?`<path d="M${x} ${y}h${w}v${h}h-${w-8}l-8 -8z" fill="#0d1117" stroke="${c}" stroke-width="2"/>`:k==="usbc"?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#0d1117" stroke="${c}" stroke-width="2"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#0d1117" stroke="${c}" stroke-width="2"/>${k==="rj45"?`<rect x="${x+13}" y="${y+h-8}" width="14" height="8" fill="${c}"/>`:""}`}</g>`}
+ s+=`<text x="40" y="380" fill="#8b949e" font-size="13">Tip: porty nemajú popisky, ako na skutočnom PC. Spoznaj ich podľa tvaru a farby.</text>`;
+ $("#io").innerHTML=s;$("#io").querySelectorAll(".hot").forEach(g=>g.onclick=()=>oClick(g.dataset.k))}
+function oShow(){oLock=0;$("#o_n").textContent=oN+1;$("#oQ").textContent=OQ[oOrd[oN]][0];$("#oFb").className="fb";$("#oNext").style.display="none"}
+function oClick(k){if(oLock)return;const q=OQ[oOrd[oN]];
+ if(q[1].includes(k)){oLock=1;oOk++;fb($("#oFb"),1,`<b>Správne.</b> ${q[2]}`);if(oN<OQ.length-1)$("#oNext").style.display="";else{done(5);$("#oFb").innerHTML+="<br><b>Všetky porty hotové.</b>"}}
+ else{oEr++;fb($("#oFb"),0,`Toto je <b>${PT[k][5]}</b>. Skús znova.`)}
+ $("#o_ok").textContent=oOk;$("#o_er").textContent=oEr}
+$("#oNext").onclick=()=>{oN++;oShow()};drawIO();oShow();
+</script></body></html>
