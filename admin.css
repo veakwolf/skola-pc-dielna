@@ -127,7 +127,7 @@
 }
 .seg2 button[aria-pressed="true"] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .adm-filters {
   display: flex;
@@ -365,7 +365,7 @@
   font-weight: 400;
 }
 .adm-pz.u1 {
-  color: #b7820f;
+  color: #d6a04a;
 }
 .adm-pz.u2 {
   color: var(--bad);
@@ -400,13 +400,13 @@
   background: rgba(211, 155, 23, 0.14);
 }
 .adm-log li.dozor b {
-  color: #b7820f;
+  color: #d6a04a;
 }
 
 .adm-del{width:44px;text-align:right}
-.adm-ico{background:none;border:1px solid transparent;color:#8b949e;border-radius:6px;padding:5px;cursor:pointer;display:inline-flex}
-.adm-ico:hover{color:#f85149;border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
+.adm-ico{background:none;border:1px solid transparent;color:var(--muted);border-radius:6px;padding:5px;cursor:pointer;display:inline-flex}
+.adm-ico:hover{color:var(--bad);border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.1)}
 .adm-dbulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
-.adm-dbulk span{color:#8b949e;margin-right:auto}
+.adm-dbulk span{color:var(--muted);margin-right:auto}
 #aDnes tr.sel td{background:rgba(255,122,47,.12)}
 #aDnes .cb{width:36px}

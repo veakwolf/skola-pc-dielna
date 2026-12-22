@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0b0d"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Montáž a diagnostika PC – PC Dielňa</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0}
@@ -7,8 +8,8 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0d1117;color:#e6edf
 header{display:flex;align-items:center;gap:18px;padding:14px 24px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap}
 header h1{margin:0;font-size:22px;flex:1}header h1 span{color:#ff7a2f}
 nav{display:flex;gap:8px;flex-wrap:wrap}
-nav button,.btn{font:600 15px inherit;padding:9px 14px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
-nav button.on,.btn.pri{background:#ff7a2f;border-color:#ff7a2f;color:#fff}
+nav button,.btn{font-weight:600;font-size:15px;font-family:inherit;padding:9px 14px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+nav button.on,.btn.pri{background:#ff7a2f;border-color:#ff7a2f;color:#190b04}
 nav button .d{display:inline-block;width:8px;height:8px;border-radius:50%;background:#30363d;margin-left:8px;vertical-align:middle}
 nav button .d.ok{background:#3fb950}
 main{max-width:1180px;margin:0 auto;padding:24px}
@@ -26,21 +27,22 @@ code,.mono{font-family:Consolas,monospace}
 .leds{display:flex;gap:14px;margin-top:10px}.leds span{font:12px Consolas,monospace;color:#8b949e;display:flex;align-items:center;gap:6px}
 .leds i{width:12px;height:12px;border-radius:50%;background:#30363d;display:inline-block}.leds i.r{background:#f85149;box-shadow:0 0 8px #f85149}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.opts button{text-align:left;font:15px inherit;padding:10px 12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.opts button{text-align:left;font-size:15px;font-family:inherit;padding:10px 12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
 .opts button:hover{border-color:#ff7a2f}.opts button.ok{background:#132a1b;border-color:#3fb950}.opts button.bad{background:#2d1416;border-color:#f85149}
 .fb{margin-top:12px;padding:10px 12px;border-radius:8px;line-height:1.5;display:none}.fb.ok{display:block;background:#132a1b;border:1px solid #3fb950}.fb.bad{display:block;background:#2d1416;border:1px solid #f85149}
-.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chk button{font:14px inherit;padding:7px 11px;border-radius:7px;border:1px dashed #30363d;background:#0d1117;color:#c9d1d9;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chk button{font-size:14px;font-family:inherit;padding:7px 11px;border-radius:7px;border:1px dashed #30363d;background:#0d1117;color:#c9d1d9;cursor:pointer}
 .chk button.done{border-style:solid;border-color:#58a6ff;color:#58a6ff}
 .res{font:13px Consolas,monospace;color:#8b949e;white-space:pre-wrap;margin-top:8px}
 .score{display:flex;gap:10px;margin-bottom:14px}.score div{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:6px 12px;font-size:13px;color:#8b949e}.score b{color:#ff7a2f;font-size:18px;margin-right:4px}
 svg{width:100%;height:auto;display:block}
 .hot{cursor:pointer}.hot rect,.hot path{transition:all .2s}.hot:hover .hr{stroke:#ff7a2f!important;fill:rgba(255,122,47,.12)!important}#fp .hot:hover rect:first-child,#io .hot:hover *{stroke:#ff7a2f}
-.cabs{display:flex;flex-direction:column;gap:6px}.cabs button{text-align:left;font:14px inherit;padding:8px 10px;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.cabs{display:flex;flex-direction:column;gap:6px}.cabs button{text-align:left;font-size:14px;font-family:inherit;padding:8px 10px;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
 .cabs button.sel{border-color:#ff7a2f;background:#3a2414}.cabs button.done{opacity:.4;text-decoration:line-through;cursor:default}
 .q{font-size:20px;margin:4px 0 10px}
-.yn{display:flex;gap:10px}.yn button{flex:1;font:700 17px inherit;padding:12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.yn{display:flex;gap:10px}.yn button{flex:1;font-weight:700;font-size:17px;font-family:inherit;padding:12px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
 .list li{margin-bottom:6px}
 .hint{color:#8b949e;font-size:14px}
+@media(max-width:800px){.cols,.g2,.g3{grid-template-columns:minmax(0,1fr)}main{padding:18px 16px}header{padding:10px 16px;gap:8px 14px}header h1{font-size:19px}h2{font-size:22px}nav{flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav button{flex:none}nav button,.btn,.opts button,.cabs button{min-height:44px}.seg{font-size:44px}}
 </style></head><body>
 <header><h1>Montáž PC, <span>diagnostika a opravy</span></h1>
 <nav id="nav">
