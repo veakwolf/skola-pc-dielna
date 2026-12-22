@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>PC Dielňa</title>
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="start gut" id="start">
+      <form id="startForm" novalidate>
+        <div class="logo" style="color: var(--fg)">PC Dielňa</div>
+        <div>
+          <h1>Prihlásenie technika</h1>
+          <p class="hint">
+            Vyplň svoje údaje. Zaznamená sa k nim celý postup práce a na konci výsledok odošleš majstrovi.
+          </p>
+        </div>
+        <label class="fld">Meno<input id="fMeno" autocomplete="given-name" required /></label>
+        <label class="fld">Priezvisko<input id="fPriez" autocomplete="family-name" required /></label>
+        <label class="fld">Trieda<select id="fTrieda" required></select></label>
+        <label class="fld" id="fKodWrap"
+          >Kód hodiny<input
+            id="fKod"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="povie ti ho majster"
+        /></label>
+        <div class="err" id="fErr"></div>
+        <button class="lnk pri" type="submit">Začať prácu</button>
+        <p class="hint" style="font-size: 13px">
+          <b>Počas práce neodchádzaj z tejto stránky.</b> Každé prepnutie na iné okno alebo kartu sa zaznamená aj s
+          časom.
+        </p>
+        <p class="hint" style="font-size: 13px">
+          Postup sa priebežne ukladá v tomto prehliadači. Ak stránku omylom zavrieš, po otvorení pokračuješ tam, kde si
+          skončil. Keď skončíš, odhlás sa, aby ďalší žiak začínal načisto.
+        </p>
+      </form>
+    </div>
+
+    <header class="top gut">
+      <div class="in">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="5" width="14" height="14" rx="1.5" fill="#e3561c" />
+            <rect x="9" y="9" width="6" height="6" fill="#16191e" />
+            <path
+              d="M8 1v3M12 1v3M16 1v3M8 20v3M12 20v3M16 20v3M1 8h3M1 12h3M1 16h3M20 8h3M20 12h3M20 16h3"
+              stroke="#e9ecef"
+              stroke-width="1.6"
+            />
+          </svg>
+          PC Dielňa
+        </div>
+        <nav class="nav" aria-label="Časti">
+          <button data-p="p1" aria-current="page">Konfigurátor <span class="cnt" id="c1"></span></button>
+          <button data-p="p2">Montáž <span class="cnt" id="c2"></span></button>
+          <button data-p="p3">BIOS <span class="cnt" id="c3"></span></button>
+          <button data-p="p4">Servis <span class="cnt" id="c4"></span></button>
+          <button data-p="p7" hidden>Sústavy a logika <span class="cnt" id="c7"></span></button>
+          <button data-p="p5">Výkaz</button>
+        </nav>
+        <div class="who">
+          <span>Technik <b id="whoName"></b></span>
+          <button class="out" id="logout" hidden>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11l3-3-3-3M13.5 8H6"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Odhlásiť
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="gut">
+      <div class="in">
+        <!-- KONFIGURÁTOR -->
+        <section class="page" id="p1">
+          <div class="ph">
+            <h1>Konfigurátor zostavy</h1>
+            <p class="hint">Zostavu odovzdáš, keď je kompatibilná a spĺňa všetky požiadavky zákazníka.</p>
+          </div>
+          <div id="lg" class="stack" hidden>
+            <div class="box lghow">
+              <h2>Ako na to</h2>
+              <div class="lgcols">
+                <div>
+                  <h3>Dvojková sústava (binárna)</h3>
+                  <p>
+                    Počítač pozná iba <b>0</b> (nie je napätie) a <b>1</b> (je napätie). Každé miesto v čísle má svoju
+                    hodnotu, sprava doľava sa vždy zdvojnásobí:
+                  </p>
+                  <table class="lgv">
+                    <tr>
+                      <td>128</td>
+                      <td>64</td>
+                      <td>32</td>
+                      <td>16</td>
+                      <td>8</td>
+                      <td>4</td>
+                      <td>2</td>
+                      <td>1</td>
+                    </tr>
+                  </table>
+                  <p>
+                    <b>Z dvojkovej do desiatkovej:</b> napíš číslo pod hodnoty miest (zarovnaj sprava) a sčítaj hodnoty,
+                    pod ktorými je 1.
+                  </p>
+                  <table class="lgv">
+                    <tr>
+                      <td>8</td>
+                      <td>4</td>
+                      <td>2</td>
+                      <td>1</td>
+                    </tr>
+                    <tr class="lgb">
+                      <td>1</td>
+                      <td>1</td>
+                      <td>0</td>
+                      <td>1</td>
+                    </tr>
+                  </table>
+                  <p><span class="mono">1101</span> = 8 + 4 + 0 + 1 = <b>13</b></p>
+                  <p>
+                    <b>Z desiatkovej do dvojkovej:</b> choď od najväčšej hodnoty, ktorá sa zmestí, a pýtaj sa, či sa
+                    zmestí do toho, čo ti zostáva. Príklad pre <b>13</b>:
+                  </p>
+                  <table class="lgv lgst">
+                    <thead>
+                      <tr>
+                        <th>Zmestí sa?</th>
+                        <th>zapíšem</th>
+                        <th>zostáva</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>8 do 13? áno</td>
+                        <td>1</td>
+                        <td>13 − 8 = 5</td>
+                      </tr>
+                      <tr>
+                        <td>4 do 5? áno</td>
+                        <td>1</td>
+                        <td>5 − 4 = 1</td>
+                      </tr>
+                      <tr>
+                        <td>2 do 1? nie</td>
+                        <td>0</td>
+                        <td>stále 1</td>
+                      </tr>
+                      <tr>
+                        <td>1 do 1? áno</td>
+                        <td>1</td>
+                        <td>0, hotovo</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p>Číslice zapíš za sebou zhora nadol: <b class="mono">1101</b></p>
+                  <p class="lgnet">
+                    V sieťach: tie isté hodnoty 128 64 32 … sú v maskách siete. Maska 255.255.255.192 (/26): 192 = 128 +
+                    64 = 11000000.
+                  </p>
+                </div>
+                <div>
+                  <h3>Šestnástková sústava (hex)</h3>
+                  <p>Má 16 číslic: 0 – 9 a potom písmená: <b>A = 10, B = 11, C = 12, D = 13, E = 14, F = 15</b>.</p>
+                  <p>
+                    <b>Z dvojkovej do hex:</b> rozdeľ 8 bitov na dve štvorice. Každú štvoricu preveď (hodnoty 8, 4, 2,
+                    1) a zapíš ako jednu hex číslicu.<br />
+                    <span class="mono">1010 0011</span> → 1010 = 10 = A, 0011 = 3 → <b class="mono">A3</b>
+                  </p>
+                  <p>
+                    <b>Z hex do dvojkovej:</b> naopak, každú hex číslicu prepíš na 4 bity.<br />
+                    <span class="mono">3F</span> → 3 = 0011, F = 15 = 1111 → <b class="mono">0011 1111</b>
+                  </p>
+                  <p>
+                    <b>Z desiatkovej do hex</b> (pre čísla 0 – 255, teda 1 bajt): vydeľ číslo 16. Celá časť je prvá
+                    číslica, zvyšok druhá.<br />
+                    <span class="mono">172</span> : 16 = 10, zvyšok 12 → A a C → <b class="mono">AC</b>
+                  </p>
+                  <p class="lgnet">V sieťach: hex používajú MAC adresy (napr. 00:1A:2B:3C:4D:5E) a IPv6 adresy.</p>
+                </div>
+                <div>
+                  <h3>Logické členy</h3>
+                  <p>
+                    Členy majú vstupy A, B a výstup Y. Pravdivostná tabuľka ukazuje výstup pre každú kombináciu vstupov.
+                  </p>
+                  <table class="lgv lgg">
+                    <thead>
+                      <tr>
+                        <th>A</th>
+                        <th>B</th>
+                        <th>AND</th>
+                        <th>OR</th>
+                        <th>NAND</th>
+                        <th>NOR</th>
+                        <th>XOR</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                      </tr>
+                      <tr>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                      </tr>
+                      <tr>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>1</td>
+                      </tr>
+                      <tr>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p>
+                    <b>AND</b> (a zároveň): 1 iba keď sú oba vstupy 1 · <b>OR</b> (alebo): 1 keď je aspoň jeden vstup 1
+                    · <b>NOT</b>: otočí hodnotu, 0 → 1, 1 → 0 · <b>NAND</b> = AND a potom NOT · <b>NOR</b> = OR a potom
+                    NOT · <b>XOR</b>: 1 keď sú vstupy rôzne.
+                  </p>
+                  <p>
+                    <b>Zložený obvod</b> počítaj po krokoch, najprv zátvorku:
+                    <span class="mono">(A AND B) OR C</span> pre A = 1, B = 0, C = 1 → 1 AND 0 = 0 → 0 OR 1 = <b>1</b>
+                  </p>
+                  <p class="lgnet">
+                    V sieťach: počítač urobí AND IP adresy a masky, bit po bite, a tak zistí adresu siete.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="box" style="padding: 14px 16px">
+              <h2 style="margin: 0 0 4px">1. Prevody medzi sústavami</h2>
+              <p class="hint" style="margin: 0 0 10px">
+                Napíš výsledok a skontroluj. Ak sa pomýliš, zobrazí sa tip a môžeš to skúsiť znova. Počíta sa každý
+                pokus.
+              </p>
+              <div id="lgPr"></div>
+            </div>
+            <div>
+              <h2 style="margin: 0 0 4px">2. Pravdivostné tabuľky</h2>
+              <p class="hint" style="margin: 0 0 10px">
+                Klikaním na ? nastav výstup Y (0 alebo 1) pre každý riadok a skontroluj tabuľku.
+              </p>
+              <div id="lgTb" class="lgtbs"></div>
+            </div>
+          </div>
+          <div class="orders" id="orders"></div>
+          <div class="box req" id="req"></div>
+          <div id="mt" class="stack" hidden></div>
+          <div id="kt" class="stack" hidden></div>
+          <div id="rj" class="stack" hidden>
+            <div class="box svrule">
+              <h2>Zadanie</h2>
+              <p>
+                Zákazník potrebuje <b id="rjTyp"></b> sieťový kábel. Pre každý koniec urč, ktorá žila patrí na ktorý
+                pin, a skontroluj zapojenie.
+              </p>
+            </div>
+            <div id="rjHelp" hidden></div>
+            <div id="rjTable" class="rjgrid"></div>
+            <div class="box sendbox">
+              <div class="act"><button class="lnk pri" id="rjCheck">Skontrolovať zapojenie</button></div>
+              <div class="kv" style="margin: 0"><span>Pokusy o kontrolu</span><b class="num" id="rjTries">0</b></div>
+              <div class="note" id="rjMsg" hidden></div>
+            </div>
+          </div>
+          <div class="cfg">
+            <div class="stack">
+              <div class="box tw"><table class="build" id="build"></table></div>
+              <div class="box" id="catBox">
+                <div class="cath">
+                  <h2 id="catTitle"></h2>
+                  <span class="hint" id="catHint"></span>
+                </div>
+                <div class="tw"><table class="cat-table" id="catTable"></table></div>
+              </div>
+            </div>
+            <aside class="box sum">
+              <div>
+                <div class="tot"><span>Cena zostavy</span><span class="v num" id="total">0 €</span></div>
+                <div class="meter" id="meter"><i id="meterI" style="width: 0"></i></div>
+                <div class="kv"><span>Rozpočet zákazníka</span><b class="num" id="bud"></b></div>
+                <div class="kv"><span id="leftL">Zostáva</span><b class="num" id="left"></b></div>
+              </div>
+              <div class="small-rule">
+                Kompatibilitu kontroluješ sám. Výkon zdroja počítaj ako spotreba procesora + grafiky + 100 W a k tomu
+                rezervu 25 %. Výsledok kontroly uvidíš až po odovzdaní.
+              </div>
+              <div id="evalBox" hidden>
+                <div class="status" id="cStat"><span class="dot"></span><span id="cText"></span></div>
+                <ul class="list" id="compat"></ul>
+                <div class="status" id="rStat" style="margin-top: 12px">
+                  <span class="dot"></span><span id="rText"></span>
+                </div>
+                <ul class="list" id="reqs"></ul>
+              </div>
+              <div style="display: grid; gap: 10px">
+                <div class="act"><button class="lnk pri" id="submit">Odovzdať zostavu</button></div>
+                <div class="kv" style="margin: 0"><span>Pokusy o odovzdanie</span><b class="num" id="tries">0</b></div>
+                <div class="note" id="smsg" hidden></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- MONTÁŽ -->
+        <section class="page" id="p2" hidden>
+          <div class="ph">
+            <h1>Montáž</h1>
+            <p class="hint">Vyberaj kroky v poradí, v akom ich robíš na pracovnom stole.</p>
+          </div>
+          <div id="p2_3d" hidden>
+<div class="score b3score"><div>hotové kroky <b id="b3n">0</b>/<span id="b3all">23</span></div><div>chyby <b id="b3e">0</b></div><div>nápovedy <b id="b3h">0</b></div></div>
+<div class="b3"><div class="card b3tray"><h3>Diely a káble</h3><div id="b3Items"></div><div id="b3Sel" class="spec" style="margin-top:12px"></div></div>
+<div class="card b3view"><div id="b3Faz"></div><div id="b3Wrap"><div id="b3Tip" hidden></div><div id="b3Cam"><button data-v="stol">Stôl</button><button data-v="skrinka">Skrinka</button><button data-v="celok">Celok</button><button data-v="doska">Doska</button><button data-v="spodok">Zdroj</button><button data-v="panel">Predný panel</button><button id="b3Hint">Nápoveda</button></div><div id="b3Load" class="hint">Načítavam 3D…</div></div><div id="b3Fb" class="fb"></div><button class="btn pri nextp" id="b3Next" hidden></button>
+</div></div>
+          </div>
+          <div class="asm">
+            <div class="box">
+              <div class="bh">
+                <h2>Kroky na výber</h2>
+                <span class="mono" id="aErr">chyby: 0</span>
+              </div>
+              <div class="pool" id="pool"></div>
+            </div>
+            <div class="box">
+              <div class="bh">
+                <h2>Pracovný postup</h2>
+                <button class="lnk x" id="aReset">Začať znova</button>
+              </div>
+              <div class="rig" id="rig"></div>
+              <ol class="proc" id="proc"></ol>
+              <div style="padding: 0 14px 14px"><div class="note" id="aMsg">Začni prvým krokom.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BIOS -->
+        <section class="page" id="p3" hidden>
+          <div class="ph">
+            <h1>Prvé zapnutie</h1>
+            <p class="hint">Počítač z dielne nabehol do BIOS-u. Prezri hodnoty a odpovedz na otázky.</p>
+          </div>
+          <div class="bios">
+            <div class="t">
+              <span><b>UEFI BIOS Utility</b> · Advanced Mode</span><span>04/11/2026 Streda 08:12</span>
+            </div>
+            <div class="m">
+              <span>Main</span><span class="on">Ai Tweaker</span><span>Advanced</span><span>Monitor</span
+              ><span>Boot</span><span>Exit</span>
+            </div>
+            <div class="b">
+              <div class="rows">
+                <div><span>Model dosky</span><em>B650 ATX</em></div>
+                <div><span>BIOS verzia</span><em>1813</em></div>
+                <div><span>Procesor</span><em>AMD Ryzen 5 7600 @ 3.8 GHz</em></div>
+                <div><span>Pamäť</span><em>32768 MB DDR5</em></div>
+                <div class="sec">Ai Tweaker</div>
+                <div><span>Frekvencia DRAM</span><em>4800 MT/s</em></div>
+                <div><span>AMD EXPO profil</span><em>[Vypnutý]</em></div>
+                <div class="sec">Monitor</div>
+                <div><span>Teplota CPU</span><em>41 °C</em></div>
+                <div><span>CPU_FAN</span><em>N/A</em></div>
+                <div><span>SYS_FAN1</span><em>1120 ot./min</em></div>
+                <div class="sec">Boot</div>
+                <div><span>Priorita 1</span><em>UEFI: Kingston DataTraveler 32 GB</em></div>
+                <div><span>Priorita 2</span><em>NVMe: SSD 1 TB</em></div>
+                <div><span>SATA port 1</span><em>HDD 2 TB</em></div>
+                <div><span>CSM</span><em>[Vypnuté]</em></div>
+                <div><span>Secure Boot</span><em>[Zapnutý]</em></div>
+              </div>
+              <div class="help">
+                Pamäte sú predávané ako <b style="color: var(--bios-hi)">DDR5-6000</b>.<br /><br />Zákazník chce
+                nainštalovať Windows 11 z USB kľúča.
+              </div>
+            </div>
+            <div class="f">
+              <span>←→ výber</span><span>Enter zmena</span><span>F7 Easy Mode</span
+              ><span>F10 Uložiť a reštartovať</span>
+            </div>
+          </div>
+          <div class="box desk" id="biosDesk"></div>
+        </section>
+
+        <!-- SERVIS -->
+        <section class="page" id="p4" hidden>
+          <div class="ph">
+            <h1>Servisné zákazky</h1>
+            <p class="hint">
+              Vyber zákazku vľavo, prečítaj si popis od zákazníka a urči najpravdepodobnejšiu príčinu. Odpovedať môžeš
+              iba raz.
+            </p>
+          </div>
+          <div class="box desk" id="diagDesk"></div>
+          <div id="netcfg" hidden></div>
+        </section>
+
+        <!-- SÚSTAVY A LOGIKA (v niektorých režimoch) -->
+        <section class="page" id="p7" hidden>
+          <div class="ph"><h1>Číselné sústavy a logické členy</h1><p class="hint"></p></div>
+          <div id="kon" hidden></div>
+        </section>
+
+        <!-- VÝKAZ -->
+        <section class="page" id="p5" hidden>
+          <div class="ph">
+            <h1>Výkaz práce</h1>
+            <p class="hint">Keď máš hotové všetky časti, skontroluj výkaz a dole ho odošli majstrovi.</p>
+          </div>
+          <div class="box report">
+            <div>
+              <div class="rname" id="rName">Meno nevyplnené</div>
+              <div class="rdate" id="rDate"></div>
+            </div>
+            <div class="rgrid"></div>
+          </div>
+          <div class="box tw"><table id="rTable"></table></div>
+          <div class="box sendbox">
+            <h2>Odoslanie majstrovi</h2>
+            <p class="hint">
+              Odoslať môžeš iba raz. Spolu s výsledkami sa odošle aj záznam všetkých tvojich krokov a chýb.
+            </p>
+            <p class="hint" id="awayInfo"></p>
+            <div class="act"><button class="lnk pri" id="send">Odoslať výsledky</button></div>
+            <div class="note" id="sendMsg" hidden></div>
+            <div class="act" id="sendKodRow" hidden>
+              <label class="fld"
+                >Kód hodiny<input id="sendKod" autocomplete="off" autocapitalize="characters" spellcheck="false"
+              /></label>
+              <button class="lnk pri" id="sendKodBtn">Odoslať znova</button>
+            </div>
+          </div>
+          <div class="box sendbox" id="feedback" hidden></div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="dlg" class="dlg"></dialog>
+
+    <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+    <script src="js/config.js"></script>
+    <script src="js/pack.js"></script>
+    <script src="js/data/katalog.js"></script>
+    <script src="js/data/otazky.js"></script>
+    <script src="js/zaklad.js"></script>
+    <script src="js/konfigurator.js"></script>
+    <script src="js/montaz.js"></script>
+    <script src="js/rj.js"></script>
+    <script src="js/logika.js"></script>
+    <script src="js/siet.js"></script>
+    <script src="js/pojmy.js"></script>
+    <script src="js/trasy.js"></script>
+    <script src="js/otazky.js"></script>
+    <script src="js/konektory.js"></script>
+    <script src="js/rezimy.js"></script>
+    <script src="js/app.js"></script>
+    <script type="module">import * as m from "./js/stavba3d.js";window.stavba3d=m;w3Start();</script>
+  </body>
+</html>
