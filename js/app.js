@@ -73,10 +73,14 @@ window.W3API = {
   learn: true
 };
 function w3Start() {
-  if (MODE && MODE.m3d && window.stavba3d && !$("#p2").hidden) {
-    $("#b3Load").hidden = true;
-    window.stavba3d.start();
-  }
+  if (!MODE || !MODE.m3d || $("#p2").hidden) return;
+  // 3D knižnica je veľká, načíta sa až pri otvorení stavby
+  import("./stavba3d.js")
+    .then(m => {
+      $("#b3Load").hidden = true;
+      m.start();
+    })
+    .catch(() => ($("#b3Load").textContent = "3D sa nepodarilo načítať. Skontroluj internet a otvor túto časť znova."));
 }
 function setMode() {
   const M = MODE;
@@ -126,6 +130,7 @@ function setMode() {
 function ukazStranu(id) {
   document.querySelectorAll(".nav button").forEach(x => x.toggleAttribute("aria-current", x.dataset.p === id));
   navBtn(id).setAttribute("aria-current", "page");
+  navBtn(id).scrollIntoView({ block: "nearest", inline: "center" });
   ["p1", "p2", "p3", "p4", "p5", "p7"].forEach(p => ($("#" + p).hidden = p !== id));
   window.scrollTo(0, 0);
   if (id === "p2") w3Start();
@@ -340,6 +345,8 @@ let pokus = null,
 $("#fTrieda").innerHTML =
   '<option value="">Vyber triedu</option>' +
   TRIEDY.map(t => `<option value="${esc(t.trieda)}">${esc(t.nazov || t.trieda)}</option>`).join("");
+// odkaz od majstra (#kod=ABC): kód hodiny je predvyplnený
+$("#fKod").value = new URLSearchParams(location.hash.slice(1)).get("kod") || "";
 $("#fTrieda").onchange = () => ($("#fKodWrap").hidden = !!(triedaInfo($("#fTrieda").value) || {}).ukazka);
 const pekneMeno = s =>
   s

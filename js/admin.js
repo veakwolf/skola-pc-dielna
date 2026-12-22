@@ -153,7 +153,7 @@ function stav(r) {
   $("#aStary").hidden = (r.verzia || 0) >= VERZIA;
   $("#aKod").textContent = S.kod || "vypnutý";
   $("#aKod").classList.toggle("off", !S.kod);
-  $("#aCopy").disabled = $("#aShow").disabled = !S.kod;
+  $("#aCopy").disabled = $("#aLink").disabled = $("#aShow").disabled = !S.kod;
   renderDnes();
   renderOdp();
 }
@@ -187,14 +187,17 @@ $("#aOff").onclick = async e => {
   );
   if (v === "ok") nastavKod("", e.currentTarget);
 };
-$("#aCopy").onclick = async () => {
+const kopiruj = async (text, hotovo) => {
   try {
-    await navigator.clipboard.writeText(S.kod);
-    sprava("Kód je skopírovaný.", true);
+    await navigator.clipboard.writeText(text);
+    sprava(hotovo, true);
   } catch (e) {
     sprava("Kopírovanie nefunguje, prepíš kód ručne.");
   }
 };
+$("#aCopy").onclick = () => kopiruj(S.kod, "Kód je skopírovaný.");
+$("#aLink").onclick = () =>
+  kopiruj(new URL("index.html#kod=" + encodeURIComponent(S.kod), location.href).href, "Odkaz s vyplneným kódom je skopírovaný.");
 $("#aShow").onclick = () => {
   $("#aBoardKod").textContent = S.kod;
   $("#aBoard").hidden = false;
