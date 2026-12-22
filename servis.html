@@ -205,7 +205,7 @@ if(!S.bv)S.bv=[];if(S.sent)pouziFB();
 S.who=WHO;
 const LOG=S.LOG;let T0=S.T0;
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}try{updNav()}catch(e){}};
-function log(cast,akcia,detail,ok){LOG.push({t:new Date().toISOString(),sec:Math.round((Date.now()-T0)/1000),cast,akcia,detail,ok:ok===undefined?"":ok?"áno":"nie"});save()}
+function log(cast,akcia,detail,ok,navyse){LOG.push({t:new Date().toISOString(),sec:Math.round((Date.now()-T0)/1000),cast,akcia,detail,ok:ok===undefined?"":ok?"áno":"nie",...navyse});save()}
 if(!LOG.length){log("Štart","prihlásenie",ST.profile.meno+" "+ST.profile.priezvisko+", "+ST.profile.trieda+(ST.startOk===false?" (kód sa nepodarilo overiť, bez internetu)":""));log("Štart","pridelené zadanie","servisné zákazky")}
 else if(!S.sent)log("Štart",resumed?"pokračoval po novom prihlásení":"pokračoval po obnovení stránky","");
 
@@ -214,7 +214,8 @@ const CN={k:"Kompatibilita",z:"Zdroj",b:"BIOS",d:"Oprava",w:"Stavba",x:"Setup"};
 if(!S.w||!S.w.done||S.w.v!==2)S.w={v:2,done:{},err:0,hint:0,rot:1+Math.floor(Math.random()*3)};
 const CNT={k:S.kO.length,z:S.zO.length,b:S.bO.length,d:S.dO.length,w:23,x:3};
 const MAX={k:CNT.k*6,z:CNT.z*2,b:CNT.b*2,d:CNT.d*10,w:23,x:12};
-const zRies=x=>{const c=CPUS[x.c],g=GPUS[x.g],tot=c[1]+g[1]+50;return{c,g,tot,need:Math.ceil(tot*1.3),best:PSUS.findIndex(p=>p[0]>=tot*1.3&&p[1]>=g[2])}};
+// tot, need a best doplní server po uvoľnení odpovedí
+const zRies=x=>({c:CPUS[x.c],g:GPUS[x.g],...x.r});
 const dBody=t=>Math.max(2,10-Math.floor(Math.max(0,t-15)/10));
 function body(k){let p=0;
  if(k==="k")S.k.forEach((a,n)=>{if(!a)return;const b=KB[S.kO[n].i];b.c.forEach((c,j)=>{if(a.sel.includes(j)===!!c[1])p++})});
@@ -236,6 +237,8 @@ const cakaFB=()=>!!S.sent&&(!S.fb||!!S.fb.cakaj);
 const vyslT=k=>"kzbd".includes(k)&&cakaFB()?(S.fb&&S.fb.skore&&k in S.fb.skore?`správne ${S.fb.skore[k]} z ${CNT[k]}`:"odoslané"):k==="w"?`${S.w.err} ${pl(S.w.err,["chyba","chyby","chýb"])}, ${S.w.hint} ${pl(S.w.hint,["nápoveda","nápovedy","nápoved"])}`:`správne ${spr(k)} z ${CNT[k]}`;
 const hotove=k=>k==="w"?Object.keys(S.w.done).filter(k=>k!=="esd").length:k==="x"?S.sx.o.filter(id=>S.sx.ok[id]).length:S[k].filter(Boolean).length,hot=k=>hotove(k)>=CNT[k];
 
+const api=async d=>(await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...ST.profile,pokus:ST.pokus,rezim:ST.rezim,tok:ST.tok||"",...d})})).json();
+
 /* ===== navigácia ===== */
 const ukaz=t=>{document.querySelectorAll("#nav button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===t));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));if(t==="t5")vys();if(t==="t6")wStart();scrollTo(0,0)};
 document.querySelectorAll("#nav button[data-t]").forEach(b=>b.onclick=()=>ukaz(b.dataset.t));
@@ -248,7 +251,7 @@ function kShow(){const n=S.cur.k,x=S.kO[n],b=KB[x.i],a=S.k[n];$("#k_n").textCont
  $("#kC").innerHTML=x.c.map(j=>`<label><input type="checkbox" data-j="${j}"${a&&a.sel.includes(j)?" checked":""}${a?" disabled":""}><span>${b.c[j][0]}</span></label>`).join("");
  $("#kGo").hidden=!!a;$("#kNext").hidden=!a||n>=CNT.k-1;a?ulozene($("#kFb"),n>=CNT.k-1?"Odpoveď je uložená. Toto bola posledná zostava.":"",n>=CNT.k-1?"k":0):$("#kFb").className="fb"}
 $("#kGo").onclick=()=>{const n=S.cur.k;if(S.k[n])return;const b=KB[S.kO[n].i],sel=[...$("#kC").querySelectorAll("input:checked")].map(i=>+i.dataset.j);
- S.k[n]={sel};
+ S.k[n]={sel,txt:sel.map(j=>b.c[j][0])};
  log(CN.k,"kontrola zostavy",`${b.t}: označil ${sel.length ? sel.map(j=>b.c[j][0]).join("; ") : "nič"}`);kShow()};
 $("#kNext").onclick=()=>dalsi("k",kShow);
 
@@ -263,8 +266,8 @@ function zShow(){const n=S.cur.z,r=zRies(S.zO[n]),a=S.z[n];zSel=a?a.p:null;$("#z
 $("#zGo").onclick=()=>{const n=S.cur.z;if(S.z[n])return;const w=+$("#zW").value;
  if(!w||zSel===null){$("#zFb").className="fb bad";$("#zFb").textContent="Vyplň odber a vyber zdroj.";return}
  const r=zRies(S.zO[n]);S.z[n]={w,p:zSel};
- log(CN.z,"výpočet odberu",`${r.c[0]} + ${r.g[0]}: napísal ${w} W`,w===r.tot);
- log(CN.z,"výber zdroja",`vybral ${PSUS[zSel][0]} W, ${PSUS[zSel][1]}× 8-pin`,zSel===r.best);zShow()};
+ log(CN.z,"výpočet odberu",`${r.c[0]} + ${r.g[0]}: napísal ${w} W`,undefined,{zak:n});
+ log(CN.z,"výber zdroja",`vybral ${PSUS[zSel][0]} W, ${PSUS[zSel][1]}× 8-pin`,undefined,{zak:n});zShow()};
 $("#zNext").onclick=()=>dalsi("z",zShow);
 
 /* 3 BIOS */
@@ -330,36 +333,29 @@ const PER={
 const SLOT=[["mon1","mon","Monitor 1 (hlavný)"],["mon2","mon","Monitor 2"],["kb","kb"],["ms","ms"],["pad","pad"],["aud","aud"],["cam","cam"]];
 const pi=(c,id)=>PER[c].items.find(x=>x[0]===id);
 const SZ=[
- {id:"st",short:"Streamer",t:"Hrá a streamuje na Twitchi. Chce dva monitory: hlavný na hranie aspoň 144 Hz, druhý na chat môže byť lacnejší. K tomu mechanickú klávesnicu, hernú myš, veľkú podložku, samostatný mikrofón (nie headset) a webkameru, ktorá ide plynulo, teda 60 fps.",budget:700,
-  ch:x=>[[x.m1&&x.m1[3].hz>=144,"Hlavný monitor nie je dosť rýchly na hry."],[!!x.m2,"Chýba druhý monitor."],[x.kb[3].mech,"Klávesnica nie je mechanická."],[x.ms[3].hra,"Myš nie je herná."],[x.pad[3]&&x.pad[3].xl,"Zákazník chcel veľkú podložku."],[x.aud[3]&&x.aud[3].mic,"Na stream chce samostatný mikrofón."],[x.cam[3]&&x.cam[3].fps>=60,"Webkamera nejde plynulo."]]},
- {id:"uc",short:"Účtovníčka",t:"Celý deň pracuje v tabuľkách a niekoľkokrát denne má videohovor v Teams. Chce dva rovnaké monitory s nastaviteľnou výškou, lebo ju bolí krk. V kancelárii sedí s kolegyňou, takže klávesnica a myš musia byť tiché. Na hovory potrebuje headset a webkameru aspoň 1080p.",budget:700,
-  ch:x=>[[!!x.m1&&!!x.m2&&x.m1[0]===x.m2[0],"Chce dva rovnaké monitory."],[x.m1&&x.m1[3].erg&&x.m2&&x.m2[3].erg,"Monitory nemajú nastaviteľnú výšku."],[x.kb[3].ticha,"Klávesnica nie je tichá."],[x.ms[3].ticha,"Myš nie je tichá."],[x.aud[3]&&x.aud[3].head,"Na hovory chce headset."],[x.cam[3]&&x.cam[3].res>=1080,"Webkamera má nízke rozlíšenie."]]},
- {id:"gr",short:"Grafička",t:"Upravuje fotky pre e-shop, takže farby na monitore musia sedieť s tlačou. Stačí jej jeden 27\" monitor s vysokým rozlíšením. Myš chce ergonomickú, lebo pracuje celý deň, a klávesnicu tichú. Kameru ani zvuk nepotrebuje.",budget:650,
-  ch:x=>[[x.m1&&x.m1[3].farby,"Monitor nemá presné farby (sRGB, kalibrácia)."],[x.m1&&x.m1[3].in>=27&&x.m1[3].res>=1440,"Chcela 27\" s vyšším rozlíšením."],[!x.m2,"Druhý monitor nechcela."],[x.ms[3].erg,"Myš nie je ergonomická."],[x.kb[3].ticha,"Klávesnica nie je tichá."],[!x.cam[3]&&!x.aud[3],"Kameru ani zvuk nechcela."]]},
- {id:"sk",short:"Školská učebňa",t:"Škola vybavuje učebňu a toto je jedno pracovisko z dvadsiatich. Stačí jeden monitor Full HD, obyčajná klávesnica a myš na kábel, nič navyše. Všetko čo najlacnejšie, rozpočet je 120 € na pracovisko.",budget:120,
-  ch:x=>[[!!x.m1&&!x.m2,"Má byť jeden monitor."],[!x.cam[3]&&!x.aud[3],"Kameru ani zvuk nechceli."],[x.tot<=110,"Dalo by sa to kúpiť lacnejšie."]]},
- {id:"es",short:"Esport hráč",t:"Hrá súťažne strieľačky, takže chce monitor aspoň 240 Hz. Klávesnicu mechanickú, ale menšiu bez numerickej časti, aby mal viac miesta na myš. Myš čo najľahšiu a veľkú podložku. Na komunikáciu s tímom potrebuje herný headset.",budget:650,
-  ch:x=>[[x.m1&&x.m1[3].hz>=240,"Monitor nemá aspoň 240 Hz."],[!x.m2,"Druhý monitor nechcel."],[x.kb[3].mech&&x.kb[3].tkl,"Klávesnica nie je mechanická TKL."],[x.ms[3].lahka,"Myš nie je ľahká."],[x.pad[3]&&x.pad[3].xl,"Chcel veľkú podložku."],[x.aud[3]&&x.aud[3].head&&x.aud[3].hra,"Chcel herný headset."]]}];
+ {id:"st",short:"Streamer",t:"Hrá a streamuje na Twitchi. Chce dva monitory: hlavný na hranie aspoň 144 Hz, druhý na chat môže byť lacnejší. K tomu mechanickú klávesnicu, hernú myš, veľkú podložku, samostatný mikrofón (nie headset) a webkameru, ktorá ide plynulo, teda 60 fps.",budget:700},
+ {id:"uc",short:"Účtovníčka",t:"Celý deň pracuje v tabuľkách a niekoľkokrát denne má videohovor v Teams. Chce dva rovnaké monitory s nastaviteľnou výškou, lebo ju bolí krk. V kancelárii sedí s kolegyňou, takže klávesnica a myš musia byť tiché. Na hovory potrebuje headset a webkameru aspoň 1080p.",budget:700},
+ {id:"gr",short:"Grafička",t:"Upravuje fotky pre e-shop, takže farby na monitore musia sedieť s tlačou. Stačí jej jeden 27\" monitor s vysokým rozlíšením. Myš chce ergonomickú, lebo pracuje celý deň, a klávesnicu tichú. Kameru ani zvuk nepotrebuje.",budget:650},
+ {id:"sk",short:"Školská učebňa",t:"Škola vybavuje učebňu a toto je jedno pracovisko z dvadsiatich. Stačí jeden monitor Full HD, obyčajná klávesnica a myš na kábel, nič navyše. Všetko čo najlacnejšie, rozpočet je 120 € na pracovisko.",budget:120},
+ {id:"es",short:"Esport hráč",t:"Hrá súťažne strieľačky, takže chce monitor aspoň 240 Hz. Klávesnicu mechanickú, ale menšiu bez numerickej časti, aby mal viac miesta na myš. Myš čo najľahšiu a veľkú podložku. Na komunikáciu s tímom potrebuje herný headset.",budget:650}];
 if(!S.sx)S.sx={o:shuf(SZ.map(z=>z.id)).slice(0,3),cur:0,sel:{},ok:{},tries:{},last:{}};
 const sxPrice=s=>SLOT.reduce((a,[k,c])=>a+((s[k]&&pi(c,s[k]))?pi(c,s[k])[2]:0),0);
 const sxHot=()=>S.sx.o.every(id=>S.sx.ok[id]);
 const sxBody=()=>S.sx.o.reduce((a,id)=>a+(S.sx.ok[id]?Math.max(1,5-(S.sx.tries[id]||1)):0),0);
-function sxCheck(z,s){const e=[];SLOT.forEach(([k,c,n])=>{if(!s[k])e.push("Nie je vybrané: "+(n||PER[c].n)+".")});if(e.length)return e;
- const g=(k,c)=>{const it=pi(c,s[k]);return it&&it[2]?it:null};const x={m1:g("mon1","mon"),m2:g("mon2","mon"),kb:pi("kb",s.kb),ms:pi("ms",s.ms),pad:[0,0,0,g("pad","pad")&&g("pad","pad")[3]],aud:[0,0,0,g("aud","aud")&&g("aud","aud")[3]],cam:[0,0,0,g("cam","cam")&&g("cam","cam")[3]],tot:sxPrice(s)};
- if(!x.m1)e.push("Hlavný monitor chýba.");else z.ch(x).forEach(([ok,t])=>{if(!ok)e.push(t)});
- if(x.tot>z.budget)e.push(`Prekročený rozpočet: ${x.tot} € z ${z.budget} €.`);return e}
 function sxShow(){const X=S.sx,z=SZ.find(q=>q.id===X.o[X.cur]),s=X.sel[z.id]=X.sel[z.id]||{},done=!!X.ok[z.id];
  $("#sx").innerHTML=`<div class="orders">${X.o.map((id,i)=>{const q=SZ.find(w=>w.id===id);return `<button data-i="${i}" class="${i===X.cur?"on":""}">Zákazka ${i+1}<b>${q.short}</b><span>${X.ok[id]?"odovzdaná":"rozpočet "+q.budget+" €"}</span></button>`}).join("")}</div>
  <div class="card"><h3>${z.short}</h3><p style="margin:0 0 8px;line-height:1.55">${z.t}</p><p class="mono" style="margin:0">Rozpočet: ${z.budget} €</p></div>
  <div class="card" style="display:grid;gap:16px">${SLOT.map(([k,c,n])=>`<div><b style="display:block;margin-bottom:6px">${n||PER[c].n}</b><div class="pcards">${PER[c].items.filter(it=>!(k==="mon1"&&!it[2])).map(it=>{const [nm,sp]=it[1].split(" · "),lab=it[2]?nm:{mon2:"Bez druhého monitora",pad:"Bez podložky",aud:"Bez zvuku",cam:"Bez webkamery"}[k]||nm;
   return `<button data-k="${k}" data-c="${c}" data-v="${it[0]}" class="${s[k]===it[0]?"on":""}"${done?" disabled":""}><b>${esc(lab)}</b>${sp?`<span>${esc(sp)}</span>`:""}<i>${it[2]} €</i></button>`}).join("")}</div></div>`).join("")}
  <div style="display:flex;justify-content:space-between"><span class="hint">Spolu</span><b class="mono">${sxPrice(s)} € z ${z.budget} €</b></div>
- <div style="display:flex;gap:10px;align-items:center"><button class="btn pri" id="sxGo"${done?" disabled":""}>Odovzdať zákazku</button><span class="hint">Pokusy: ${X.tries[z.id]||0}</span></div>
+ <div style="display:flex;gap:10px;align-items:center"><button class="btn pri" id="sxGo"${done?" disabled":""}>Odovzdať zákazku</button><span class="hint">Pokusy: ${X.tries[z.id]||0}</span><span class="hint" id="sxErr" role="alert"></span></div>
  ${sxHot()?'<button class="btn pri nextp" id="sxNext" style="justify-self:start"></button>':""}${done?'<div class="fb ok">Zákazník návrh prijal.</div>':X.last[z.id]?`<div class="fb bad"><b>Zákazník návrh neprijal.</b>${X.last[z.id].map(t=>"<br>• "+esc(t)).join("")}</div>`:""}</div>`;
  if($("#sxNext"))setNext($("#sxNext"),"x");
  $("#sx").querySelectorAll(".orders button").forEach(b=>b.onclick=()=>{X.cur=+b.dataset.i;save();sxShow()});
  $("#sx").querySelectorAll(".pcards button").forEach(el=>el.onclick=()=>{if(done)return;s[el.dataset.k]=el.dataset.v;const it=pi(el.dataset.c,el.dataset.v);log("Setup",z.short,`${el.dataset.k}: ${it?it[1]:"nič"}`);save();sxShow()});
- const go=$("#sxGo");if(go)go.onclick=()=>{if(X.ok[z.id])return;const e=sxCheck(z,s);X.tries[z.id]=(X.tries[z.id]||0)+1;X.last[z.id]=e;if(!e.length)X.ok[z.id]=1;
+ const go=$("#sxGo");if(go)go.onclick=async()=>{if(X.ok[z.id])return;go.disabled=true;const r=await api({akcia:"over",typ:"sx",id:z.id,sel:s}).catch(()=>({chyba:"net"}));
+  if(r.chyba){go.disabled=false;$("#sxErr").textContent=r.chyba==="tok"?"Prihlásenie vypršalo. Odhlás sa a prihlás znova.":"Nepodarilo sa spojiť so serverom. Skontroluj internet a skús znova.";return}
+  const e=r.e||[];X.tries[z.id]=(X.tries[z.id]||0)+1;X.last[z.id]=e;if(!e.length)X.ok[z.id]=1;
   log("Setup",z.short,e.length?e.join(" "):`odovzdaná, ${sxPrice(s)} €`,!e.length);save();sxShow()}}
 
 /* ===== dozor: odchody zo stránky, vložený a skopírovaný text ===== */
@@ -407,13 +403,14 @@ function feedback(){const li=(c,x)=>`<li class="${c}">${x}</li>`,ok=b=>b?"ok":"b
  $("#feedback").hidden=false;$("#feedback").innerHTML=`<div class="fbhead"><div><h3 style="margin:0">Spätná väzba</h3><p class="hint" style="margin:4px 0 0">Ostane tu, kým sa neodhlásiš. Ak si ju chceš nechať, ulož ju ako PDF.</p></div><div class="noprint" style="display:flex;gap:10px">${cakaFB()?'<button class="btn" id="fbOdp">Zobraziť správne odpovede</button>':""}<button class="btn pri" id="fbPrint">Uložiť ako PDF / vytlačiť</button><button class="btn" id="fbOut">Odhlásiť sa</button></div></div><p class="hint" id="fbMsg" role="status"></p><div class="fbl">${h}</div>`;
  $("#fbPrint").onclick=()=>print();$("#fbOut").onclick=()=>$("#odhl").click();if(cakaFB())$("#fbOdp").onclick=nacitajOdpovede}
 async function nacitajOdpovede(){const b=$("#fbOdp"),m=$("#fbMsg");b.disabled=true;m.textContent="Overujem…";
- try{const r=await (await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({akcia:"odpovede",...ST.profile,pokus:ST.pokus,rezim:ST.rezim,tok:ST.tok||""})})).json();
+ try{const r=await api({akcia:"odpovede"});
   if(r.ok&&r.fb&&r.fb.servis){S.fb=r.fb.servis;pouziFB();save();vys();feedback();return}
   m.textContent=r.ok?"Majster odpovede ešte neuvoľnil.":"Odpovede už nie sú dostupné. Opýtaj sa majstra.";b.disabled=!r.ok}
  catch(e){m.textContent="Nepodarilo sa spojiť so serverom. Skús znova.";b.disabled=false}}
 // po odoslaní server vráti správne odpovede k úlohám, ktoré žiak mal; až potom sa dá vyhodnotiť a zobraziť spätná väzba
 function pouziFB(){const F=S&&S.fb;if(!F||F.cakaj)return;
- (F.KB||[]).forEach((c,n)=>{if(c)KB[S.kO[n].i]={...KB[S.kO[n].i],c:c.c}});
+ (F.KB||[]).forEach((c,n)=>{if(c){const b=KB[S.kO[n].i];b.c=b.c.map(x=>c.c.find(y=>y[0]===x[0])||x)}});
+ (F.Z||[]).forEach((r,n)=>{if(r)S.zO[n].r=r});
  (F.DC||[]).forEach((c,n)=>{if(!c)return;const d=DC[S.dO[n].i];d.a=d.o.indexOf(c.a);d.e=c.e});
  (F.BT||[]).forEach((need,n)=>{if(need)BT[S.bO[n].t].need=need})}
 function odoslane(sprava){const m=$("#sendMsg");m.hidden=false;m.className="note ok";m.textContent=sprava;$("#sendBox").hidden=true;document.body.classList.add("sent");vys();feedback();ukaz("t5")}
@@ -425,7 +422,7 @@ async function odoslat(){const m=$("#sendMsg");if(S.sent)return;m.hidden=false;$
   zostavy:hotove("x"),montaz_hotova:wHot(),montaz_chyby:S.w.err,bios:"",bios_spolu:CNT.k+CNT.z+CNT.b,servis:"",servis_spolu:CNT.d,
   app:"servis",tok:ST.tok||"",raw:{kO:S.kO,k:S.k,zO:S.zO,z:S.z,bO:S.bO,b:S.b,dO:S.dO,d:S.d,dk:S.dk,sx:{o:S.sx.o,sel:S.sx.sel}},stavba:{hotove:hotove("w"),chyby:S.w.err},
   chyby_spolu:LOG.filter(l=>l.ok==="nie"&&l.cast!=="Dozor").length,odchody:A[0],odchody_s:A[1],vlozene:A[2],kopie:A[3],start_overeny:ST.startOk,suhrn,kroky:LOG};
- try{const r=await (await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)})).json();
+ try{const r=await api(d);
   if(r.ok){S.sent=Date.now();S.fb=(r.fb&&(r.fb.servis||(r.fb.cakaj&&r.fb)))||{cakaj:true};pouziFB();save();odoslane(S.fb.cakaj?"Výsledky sú odoslané majstrovi. Správne odpovede uvidíš, keď ich majster uvoľní.":"Výsledky sú odoslané majstrovi. Nižšie vidíš spätnú väzbu.");return}
   LOG.pop();save();$("#send").disabled=false;m.className="note bad";
   if(r.chyba==="kod"){m.textContent="Kód hodiny nesedí. Opýtaj sa majstra na správny kód, napíš ho nižšie a odošli znova.";$("#kodRow").hidden=false;$("#kodIn").value=ST.kod||"";$("#kodIn").focus()}

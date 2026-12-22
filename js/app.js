@@ -559,9 +559,9 @@ function renderFeedback() {
       R.ok
         ? li("ok", `Zapojený správne (${rjEndName("L")}, ${rjEndName("R")}), pokusov o kontrolu: ${R.tries}.`)
         : li("bad", `Nezapojený správne (pokusov: ${R.tries}).`) +
-          (cakaFB() ? [] : rjBad())
-            .map(([e, k]) =>
-              li("why", `${rjEndName(e)}, pin ${k + 1}: mal si ${R.sel[e][k] || "nič"}, správne je ${rjExp(e)[k]}.`)
+          ((!cakaFB() && FB && FB.rj) || [])
+            .map(([e, k, spr]) =>
+              li("why", `${rjEndName(e)}, pin ${k + 1}: mal si ${R.sel[e][k] || "nič"}, správne je ${spr}.`)
             )
             .join("")
     }</ul></div>`;

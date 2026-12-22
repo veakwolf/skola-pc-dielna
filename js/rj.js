@@ -7,37 +7,7 @@ let rjAkt = { L: 0, R: 0 }; // aktívny pin na každom konci
 function rjInit(t) {
   return { typ: t, sel: { L: [], R: [] }, ok: false, tries: 0 };
 }
-// normy koncov, ku ktorým má žiakovo zapojenie najbližšie (podľa nich sa hľadajú chyby)
-function rjNormy() {
-  const R = SV.rj,
-    chyb = (e, n) => RJ_NORMY[n].filter((c, k) => R.sel[e][k] !== c).length;
-  const moznosti =
-    R.typ === "krížený"
-      ? [
-          ["T568B", "T568A"],
-          ["T568A", "T568B"]
-        ]
-      : [
-          ["T568B", "T568B"],
-          ["T568A", "T568A"]
-        ];
-  let best = moznosti[0],
-    min = Infinity;
-  moznosti.forEach(m => {
-    const x = chyb("L", m[0]) + chyb("R", m[1]);
-    if (x < min) {
-      min = x;
-      best = m;
-    }
-  });
-  return { L: best[0], R: best[1] };
-}
-function rjExp(end) {
-  return RJ_NORMY[rjNormy()[end]];
-}
-function rjEndName(end) {
-  return (end === "L" ? "Koniec 1" : "Koniec 2") + (SV.rj.ok || sent ? " (" + rjNormy()[end] + ")" : "");
-}
+const rjEndName = end => (end === "L" ? "Koniec 1" : "Koniec 2") + (SV.rj.normy ? " (" + SV.rj.normy[end] + ")" : "");
 function rjSw(c) {
   if (!c) return `<span class="sw empty"></span>`;
   const w = c.startsWith("biela-"),
@@ -121,15 +91,7 @@ function renderRJ() {
         })
     );
 }
-function rjBad() {
-  const b = [];
-  ["L", "R"].forEach(e => {
-    const x = rjExp(e);
-    for (let k = 0; k < 8; k++) if (SV.rj.sel[e][k] !== x[k]) b.push([e, k]);
-  });
-  return b;
-}
-function checkRJ() {
+async function checkRJ() {
   const R = SV.rj;
   if (R.ok) return;
   const m = $("#rjMsg");
@@ -139,11 +101,19 @@ function checkRJ() {
     m.textContent = "Najprv obsaď všetkých 8 pinov na oboch koncoch.";
     return;
   }
-  const bad = rjBad();
+  $("#rjCheck").disabled = true;
+  const r = await over({ typ: "rj", kabel: R.typ, sel: R.sel });
+  if (r.chyba) {
+    $("#rjCheck").disabled = false;
+    m.className = "note bad";
+    m.textContent = r.chyba;
+    return;
+  }
+  const bad = r.zle;
   R.tries++;
   if (!bad.length) {
     R.ok = true;
-    const n = rjNormy();
+    const n = (R.normy = r.normy);
     m.className = "note ok";
     m.textContent = `Kábel je zapojený správne: koniec 1 podľa ${n.L}, koniec 2 podľa ${n.R}.`;
     log("RJ45", "kontrola zapojenia", `oba konce správne (${n.L} / ${n.R})`, true);

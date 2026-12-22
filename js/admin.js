@@ -12,7 +12,7 @@ const norm = s =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
 const TKEY = "pcdielna_admin_token";
-const VERZIA = 7;
+const VERZIA = 8;
 let token = "";
 try {
   token = sessionStorage.getItem(TKEY) || "";

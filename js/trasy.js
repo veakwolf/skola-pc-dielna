@@ -15,6 +15,8 @@ const KT_UL = [
 const KT_FARBY = { A: "#2563eb", B: "#d97706", C: "#9333ea" };
 const ktZak = id => KT_ZAK.find(z => z.id === id);
 const ktCislo = v => String(v).replace(".", ",");
+// trasy sa odlišujú iba poradím v dátach, správnu pozná server podľa jej bodov
+KT_ZAK.forEach(z => z.trasy.forEach((t, i) => (t.n = String(i))));
 // písmeno, ktoré žiak vidí pri trase (trasy v dátach majú pevné poradie)
 const ktPism = (z, t) => ((SV.kt && SV.kt.perm && SV.kt.perm[z.id]) || ["A", "B", "C"])[z.trasy.indexOf(t)];
 
@@ -176,9 +178,8 @@ function renderKT() {
       const neuplne = e.length > 0;
       if (!neuplne) {
         go.disabled = true;
-        const pism = {};
-        z.trasy.forEach(t => (pism[t.n] = ktPism(z, t)));
-        const r = await over({ typ: "kt", id: z.id, s, pism });
+        const tr = z.trasy.find(t => t.n === s.t);
+        const r = await over({ typ: "kt", id: z.id, s: { ...s, p: tr.p, pismeno: ktPism(z, tr) } });
         go.disabled = false;
         if (r.chyba) e = [r.chyba];
         else e = r.e || [];
